@@ -1,0 +1,20 @@
+# Public report categories and player report types.
+# Add permission: staffgen.report.<category> to restrict a category on your server.
+report-wizard:
+  categories:
+    support: {name: '<#5CE1E6>Support', icon: TOTEM_OF_UNDYING}
+    store: {name: '<#F5C542>Store purchase', icon: EMERALD}
+    player:
+      name: '<#E84A5F>Report a player'
+      icon: PLAYER_HEAD
+      ask-player: true
+      choose-type: true
+    staff: {name: '<#E8B04A>Report a staff member', icon: GOLDEN_HELMET, ask-player: true}
+    bug: {name: '<#C084FC>Bug report', icon: SPIDER_EYE}
+    other: {name: '<#9AA9AB>Other', icon: PAPER}
+  player-types:
+    insult: {name: '<#E84A5F>Insulting', icon: BOOK}
+    bug-abuse: {name: '<#C084FC>Bug Abuse', icon: COMMAND_BLOCK}
+    cheat: {name: '<#E84A5F>Cheating', icon: IRON_SWORD}
+    kill-farm: {name: '<#F5C542>Kill Farming', icon: SKELETON_SKULL}
+    other: {name: '<#9AA9AB>Other', icon: PAPER}

@@ -1,0 +1,6 @@
+# WardenMc can convert a disconnect during a freeze into a permanent ban.
+# Enable explicitly for servers whose published staff rules allow it.
+freeze-ban-on-quit: false
+freeze-quit-reason: Left while frozen
+# Override config.yml here if needed.
+# freeze-allowed-actions: [help, report, helpop, appeal]

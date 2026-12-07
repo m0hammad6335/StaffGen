@@ -1,0 +1,114 @@
+# Original Staff Mode item slots, names, lore and options.
+warden-tools:
+  staffmode:
+    enabled: true
+    gamemode: SURVIVAL
+    fly: true
+    god: true
+    auto-vanish: true
+    can-break: false
+    # back to the place where you started staff mode when you leave it
+    back-to-place: false
+    rtp-skip-staff: true
+    rtp-remember: 5
+    # slot 0-8 of the hotbar. action: rtp vanish online menu exit freeze inspect check invsee punish cmd:<command {target}>
+    # freeze / inspect / check / invsee / punish: right-click a player
+    items:
+      rtp:
+        slot: 0
+        action: rtp
+        material: COMPASS
+        name: <gradient:#0FB5AE:#5CE1E6><bold>ʀᴀɴᴅᴏᴍ ᴛᴘ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click <#4B5D5F>» <#5CE1E6>a random player
+      freeze:
+        slot: 1
+        action: freeze
+        material: PACKED_ICE
+        name: <gradient:#5CE1E6:#B3F0FF><bold>ғʀᴇᴇᴢᴇ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click a player <#4B5D5F>» <#5CE1E6>freeze / unfreeze
+      inspect:
+        slot: 2
+        action: inspect
+        material: BOOK
+        name: <gradient:#E8B04A:#F5C542><bold>ɪɴsᴘᴇᴄᴛ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click a player <#4B5D5F>» <#5CE1E6>inventory + info
+      punish:
+        slot: 3
+        action: punish
+        material: IRON_AXE
+        name: <gradient:#E84A5F:#FF8A9A><bold>ᴘᴜɴɪsʜ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click a player <#4B5D5F>» <#5CE1E6>punish menu
+      vanish:
+        slot: 4
+        action: vanish
+        material: LIME_DYE
+        name: <gradient:#3DDC84:#9BF0C0><bold>ᴠᴀɴɪsʜ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click <#4B5D5F>» <#5CE1E6>on / off
+      online:
+        slot: 6
+        action: online
+        material: PLAYER_HEAD
+        name: <gradient:#C084FC:#E0B3FF><bold>sᴛᴀғғ ᴏɴʟɪɴᴇ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click <#4B5D5F>» <#5CE1E6>list
+      menu:
+        slot: 7
+        action: menu
+        material: NETHER_STAR
+        name: <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ ᴍᴇɴᴜ</bold></gradient>
+        lore:
+        - <#9AA9AB>Right-click <#4B5D5F>» <#5CE1E6>open
+      exit:
+        slot: 8
+        action: exit
+        material: BARRIER
+        name: <#E84A5F><bold>ʟᴇᴀᴠᴇ sᴛᴀғғ ᴍᴏᴅᴇ</bold>
+        lore:
+        - <#9AA9AB>Right-click <#4B5D5F>» <#5CE1E6>everything comes back
+  vanish:
+    enabled: true
+    # SuperVanish / PremiumVanish on the server: it does the hiding (tab, /list, TAB plugin ...)
+    # then its own levels count (sv.use.level.<n>), not "levels" below
+    use-supervanish: true
+    # WardenMc decides: a player that is not vanished in WardenMc but still vanished by
+    # SuperVanish (after a rejoin, or its "vanish on join" for players with *) becomes visible
+    sync-supervanish: true
+    # true = NOBODY sees vanished players (not even the owner / staff). false = staff of the same level or higher see them
+    hide-from-everybody: true
+    # true = you only see vanished staff of your level or lower (ranks.<r>.vanish-level, else the rank level)
+    levels: true
+    # fake "left" / "joined" message for the players that can not see you
+    fake-messages: true
+    fake-quit: <#E84A5F>- <#9AA9AB>{player}
+    fake-join: <#3DDC84>+ <#9AA9AB>{player}
+    # these ranks are vanished on join
+    auto-on-join-ranks: []
+    pickup: false
+    god: true
+    no-hunger: true
+    night-vision: true
+    # chests open without the animation / sound (a copy, saved back on close)
+    silent-chests: true
+    silent-chest-edit: true
+    silent-title: <#5CE1E6>ᴠᴀɴɪsʜ <#4B5D5F>┃ <#9AA9AB>sɪʟᴇɴᴛ ᴄʜᴇsᴛ
+  freeze:
+    default-reason: Staff check
+    help-request: I am frozen and need to talk to a staff member.
+    # the title every <title-interval> seconds (0 = only once)
+    title: <gradient:#5CE1E6:#0B5754><bold>❄ ғʀᴏᴢᴇɴ</bold></gradient>
+    subtitle: <#9AA9AB>Do not leave - talk to the staff in the chat
+    title-interval: 10
+    # the "talk to the staff" menu opens when you are frozen
+    menu: true
+    # the chat of a frozen player only goes to the staff (with freeze)
+    chat-to-staff: true
+    # a frozen player leaves: ban (quit-preset of presets.ban) | command (quit-command, {player}) | alert | none
+    quit-action: ban
+    quit-preset: frozen-quit
+    quit-mode: silent
+    quit-command: ''

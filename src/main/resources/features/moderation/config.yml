@@ -1,0 +1,3 @@
+# Put new presets and moderation rules here to override config.yml.
+punishments: {}
+presets: {}

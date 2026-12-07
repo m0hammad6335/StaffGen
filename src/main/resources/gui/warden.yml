@@ -1,0 +1,1935 @@
+# WardenMc inventory layouts, labels and lore. Slots are zero-based.
+warden-gui:
+  journal-categories: [logins, chats, commands, actions]
+  menus:
+    settings:
+      title: '<gradient:#E8B04A:#F5C542><bold>sᴇᴛᴛɪɴɢs</bold></gradient>'
+      rows: 5
+      fill: all
+      slots: {reload: 31}
+      files:
+        general: {slot: 10, material: BOOK, name: General, path: config.yml}
+        commands: {slot: 11, material: COMMAND_BLOCK, name: Commands, path: cmd/commands.yml}
+        menus: {slot: 12, material: CHEST, name: Menus, path: gui/warden.yml}
+        sanctions: {slot: 13, material: IRON_AXE, name: Sanctions, path: features/moderation/warden.yml}
+        chat: {slot: 14, material: PAPER, name: Chat, path: features/chat/warden.yml}
+        reports: {slot: 15, material: WRITABLE_BOOK, name: Reports, path: features/report/config.yml}
+        history: {slot: 16, material: CLOCK, name: Inventory history, path: features/invhistory/config.yml}
+    main:
+      title: <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ {rank}
+        <#5CE1E6>{player}
+      rows: 6
+      fill: all
+      slots:
+        head: 4
+      # node = who may use it (access:), action = what it opens
+      buttons:
+        ban:
+          slot: 19
+          node: ban
+          action: ban
+        mute:
+          slot: 20
+          node: mute
+          action: mute
+        warn:
+          slot: 21
+          node: warn
+          action: warn
+        kick:
+          slot: 22
+          node: kick
+          action: kick
+        alt:
+          slot: 23
+          node: alt
+          action: alt
+        bans:
+          slot: 24
+          node: bans
+          action: bans
+        mutes:
+          slot: 25
+          node: mutes
+          action: mutes
+        check:
+          slot: 28
+          node: check
+          action: check
+        warnstaff:
+          slot: 29
+          node: warnstaff
+          action: warnstaff
+        profile:
+          slot: 30
+          node: profile
+          action: profile
+        management:
+          slot: 31
+          node: management
+          action: management
+        addstaff:
+          slot: 32
+          node: add-staff
+          action: addstaff
+        promote:
+          slot: 33
+          node: promote
+          action: promote
+        demote:
+          slot: 34
+          node: demote
+          action: demote
+        stafflist:
+          slot: 37
+          node: stafflist
+          action: stafflist
+        reports:
+          slot: 38
+          node: reports
+          action: reports
+        reset:
+          slot: 39
+          node: reset
+          action: reset
+        shards:
+          slot: 40
+          node: profile
+          action: shards
+        logs:
+          slot: 41
+          node: stafflog
+          action: logcats
+        vanish:
+          slot: 42
+          node: vanish
+          action: cmd:wvanish
+        settings:
+          slot: 43
+          node: settings
+          action: settings
+        # v2.2  ask:<command {player}> = asks for a name first
+        staffmode:
+          slot: 10
+          node: staffmode
+          action: cmd:wstaffmode
+        inspect:
+          slot: 11
+          node: inspect
+          action: ask:winspect {player}
+        punish:
+          slot: 12
+          node: punish
+          action: ask:wpunish {player}
+        history:
+          slot: 13
+          node: history
+          action: ask:whistory {player}
+        freeze:
+          slot: 14
+          node: freeze
+          action: ask:wfreeze {player}
+        stats:
+          slot: 15
+          node: stats
+          action: cmd:wsstats
+        top:
+          slot: 16
+          node: top
+          action: cmd:wstop
+        notes:
+          slot: 46
+          node: notes
+          action: ask:wnote {player}
+        undo:
+          slot: 47
+          node: unban
+          action: ask:wundo {player}
+        rtp:
+          slot: 48
+          node: tp
+          action: cmd:wrtp
+        pin:
+          slot: 49
+          node: menu
+          action: cmd:wspin
+        access:
+          slot: 50
+          node: access-edit
+          action: access
+    presets:
+      title: '{kind} <#4B5D5F>┃ <#FFFFFF>{player}'
+      rows: 4
+      fill: all
+      slots:
+        head: 4
+      list-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+    mode:
+      title: '{kind} <#4B5D5F>┃ <#FFFFFF>{player}'
+      rows: 3
+      fill: all
+      slots:
+        silent: 11
+        head: 13
+        public: 15
+    active:
+      title: '{kind}s <#4B5D5F>┃ <#5CE1E6>{count} active'
+      rows: 6
+      fill: bottom
+    check:
+      title: <gradient:#0FB5AE:#5CE1E6><bold>ᴄʜᴇᴄᴋ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+      rows: 6
+      fill: all
+      slots:
+        head: 4
+      buttons:
+        logins:
+          slot: 19
+          node: logins
+          action: logins
+        bans:
+          slot: 20
+          node: check
+          action: bans
+        mutes:
+          slot: 21
+          node: check
+          action: mutes
+        warns:
+          slot: 22
+          node: check
+          action: warns
+        kicks:
+          slot: 23
+          node: check
+          action: kicks
+        chats:
+          slot: 24
+          node: chats
+          action: chats
+        commands:
+          slot: 25
+          node: commands
+          action: commands
+        tp:
+          slot: 28
+          node: tp
+          action: tp
+        alts:
+          slot: 29
+          node: alt
+          action: alts
+        notes:
+          slot: 30
+          node: notes
+          action: notes
+        freeze:
+          slot: 31
+          node: freeze
+          action: freeze
+        invsee:
+          slot: 32
+          node: invsee
+          action: invsee
+        endersee:
+          slot: 33
+          node: endersee
+          action: endersee
+        reset:
+          slot: 34
+          node: reset
+          action: reset
+        ban:
+          slot: 38
+          node: ban
+          action: ban
+        mute:
+          slot: 39
+          node: mute
+          action: mute
+        warn:
+          slot: 41
+          node: warn
+          action: warn
+        kick:
+          slot: 42
+          node: kick
+          action: kick
+    hist:
+      title: '{kind}s <#4B5D5F>┃ <#FFFFFF>{player} <#4B5D5F>({count})'
+      rows: 6
+      fill: bottom
+    logview:
+      title: '{type} <#4B5D5F>┃ <#FFFFFF>{player} <#4B5D5F>{date} {from}'
+      rows: 6
+      fill: bottom
+    warnstaff:
+      title: <#E84A5F>sᴛᴀғғ ᴡᴀʀɴ <#4B5D5F>┃ <#9AA9AB>pick a staff member
+      rows: 6
+      fill: bottom
+    management:
+      title: <gradient:#FF2E2E:#A80F2D><bold>ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</bold></gradient> <#4B5D5F>┃
+        <#5CE1E6>{count} staff
+      rows: 6
+      fill: bottom
+    panel:
+      title: <gradient:#FF2E2E:#A80F2D><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ {rank}
+        <#FFFFFF>{player}
+      rows: 5
+      fill: all
+      slots:
+        head: 4
+      buttons:
+        profile:
+          slot: 19
+          node: management
+          action: profile
+        check:
+          slot: 20
+          node: check
+          action: check
+        chats:
+          slot: 21
+          node: chats
+          action: chats
+        commands:
+          slot: 22
+          node: commands
+          action: commands
+        actions:
+          slot: 23
+          node: stafflog
+          action: actions
+        shards:
+          slot: 24
+          node: shards
+          action: shards
+        warn:
+          slot: 25
+          node: warnstaff
+          action: warn
+        promote:
+          slot: 29
+          node: promote
+          action: promote
+        setrank:
+          slot: 31
+          node: add-staff
+          action: setrank
+        demote:
+          slot: 33
+          node: demote
+          action: demote
+        remove:
+          slot: 40
+          node: demote
+          action: remove
+    profile:
+      title: <gradient:#0FB5AE:#5CE1E6><bold>ᴘʀᴏғɪʟᴇ</bold></gradient> <#4B5D5F>┃ {rank}
+        <#FFFFFF>{player}
+      rows: 4
+      fill: all
+      slots:
+        head: 4
+      stats:
+        bans: 19
+        mutes: 20
+        warns: 21
+        kicks: 22
+        reports: 23
+        shards: 24
+        time: 25
+    ranks:
+      title: <#9AA9AB>ʀᴀɴᴋ ᴏғ <#FFFFFF>{player}
+      rows: 4
+      fill: all
+      list-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 26
+    stafflist:
+      title: <gradient:#0FB5AE:#5CE1E6><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <#3DDC84>{online}
+        online <#4B5D5F>/ {count}
+      rows: 6
+      fill: bottom
+    reports:
+      title: <gradient:#F5C542:#E8B04A><bold>ʀᴇᴘᴏʀᴛs</bold></gradient> <#4B5D5F>┃ {filter}
+        <#4B5D5F>({count})
+      rows: 6
+      fill: bottom
+    report:
+      title: '<gradient:#F5C542:#E8B04A><bold>ʀᴇᴘᴏʀᴛ #{id}</bold></gradient>'
+      rows: 6
+      fill: all
+      slots:
+        info: 4
+        open: 19
+        progress: 21
+        done: 23
+        rejected: 25
+        tp: 38
+        check-target: 40
+        check-reporter: 42
+    reset:
+      title: <#E84A5F>ʀᴇsᴇᴛ <#4B5D5F>┃ <#FFFFFF>{player}
+      rows: 4
+      fill: all
+      slots:
+        head: 4
+      list-slots:
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 13
+    shards:
+      title: <gradient:#C084FC:#8A3FFC><bold>sᴛᴀғғ sʜᴀʀᴅs</bold></gradient> <#4B5D5F>┃
+        <#5CE1E6>{shards}
+      rows: 4
+      fill: all
+      slots:
+        top: 4
+      list-slots:
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+    logcats:
+      title: <gradient:#0FB5AE:#5CE1E6><bold>sᴛᴀғғ ʟᴏɢs</bold></gradient>
+      rows: 4
+      fill: all
+      list-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+    logs:
+      title: '{type} <#4B5D5F>┃ {date} <#4B5D5F>• {player}'
+      rows: 6
+      fill: bottom
+    rp-cats:
+      title: <gradient:#F5C542:#E8B04A><bold>ʀᴇᴘᴏʀᴛ</bold></gradient> <#4B5D5F>┃ <#9AA9AB>what
+        is it about?
+      rows: 3
+      fill: all
+      list-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+    rp-types:
+      title: <gradient:#E84A5F:#B3001B><bold>ʀᴇᴘᴏʀᴛ ᴀ ᴘʟᴀʏᴇʀ</bold></gradient>
+      rows: 3
+      fill: all
+      list-slots:
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+    rp-confirm:
+      title: <gradient:#F5C542:#E8B04A><bold>sᴇɴᴅ ᴛʜᴇ ʀᴇᴘᴏʀᴛ?</bold></gradient>
+      rows: 3
+      fill: all
+      slots:
+        send: 11
+        info: 13
+        cancel: 15
+
+    # ---------- v2.2 ----------
+    inspect:
+      title: <gradient:#E8B04A:#F5C542><bold>ɪɴsᴘᴇᴄᴛ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+      rows: 6
+      fill: none
+      # storage = first slot of the 27 inventory slots, hotbar = first of the 9 hotbar slots
+      slots:
+        storage: 0
+        hotbar: 27
+        helmet: 36
+        chestplate: 37
+        leggings: 38
+        boots: 39
+        offhand: 40
+        head: 41
+      # action: location freeze punish history notes endersee invsee check spectate warn ban mute kick cmd:<command {player}>
+      buttons:
+        location:
+          slot: 42
+          node: tp
+          action: location
+        freeze:
+          slot: 43
+          node: freeze
+          action: freeze
+        check:
+          slot: 44
+          node: check
+          action: check
+        punish:
+          slot: 46
+          node: punish
+          action: punish
+        history:
+          slot: 47
+          node: history
+          action: history
+        notes:
+          slot: 48
+          node: notes
+          action: notes
+        endersee:
+          slot: 49
+          node: endersee
+          action: endersee
+        invsee:
+          slot: 50
+          node: invsee
+          action: invsee
+        spectate:
+          slot: 51
+          node: tp
+          action: spectate
+    punish:
+      title: <gradient:#E84A5F:#FF8A9A><bold>ᴘᴜɴɪsʜ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+      rows: 6
+      fill: bottom
+      bar:
+        evidence: 1
+        head: 4
+        history: 7
+    frozen:
+      title: <gradient:#5CE1E6:#0B5754><bold>❄ ʏᴏᴜ ᴀʀᴇ ғʀᴏᴢᴇɴ</bold></gradient>
+      rows: 3
+      fill: all
+      buttons:
+        info:
+          slot: 11
+          action: none
+        talk:
+          slot: 13
+          action: talk
+        close:
+          slot: 15
+          action: close
+    review:
+      title: <#9AA9AB>ʀᴀᴛᴇ <#5CE1E6>{staff} <#4B5D5F>(#{id})
+      rows: 3
+      fill: all
+      list-slots:
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      slots:
+        skip: 22
+    access:
+      title: <gradient:#E8B04A:#F5C542><bold>ᴀᴄᴄᴇss</bold></gradient> <#4B5D5F>┃ <#9AA9AB>ᴡʜᴏ
+        ᴍᴀʏ ᴜsᴇ ᴡʜᴀᴛ
+      rows: 6
+      fill: bottom
+      bar:
+        buttons: 4
+    accmenus:
+      title: <gradient:#E8B04A:#F5C542><bold>ᴀᴄᴄᴇss</bold></gradient> <#4B5D5F>┃ <#9AA9AB>ᴍᴇɴᴜs
+      rows: 3
+      fill: all
+      list-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+    accbtns:
+      title: <gradient:#E8B04A:#F5C542><bold>ᴀᴄᴄᴇss</bold></gradient> <#4B5D5F>┃ {menu}
+      rows: 6
+      fill: bottom
+  buttons:
+    settings-file:
+      material: BOOK
+      name: '<#5CE1E6>{name}'
+      lore: ['<#9AA9AB>{path}']
+    settings-reload:
+      material: REPEATER
+      name: '<#5CE1E6>Reload configuration'
+    locked:
+      material: GRAY_DYE
+      name: ' '
+      lore:
+      - ''
+      - <#E84A5F>🔒 ʟᴏᴄᴋᴇᴅ
+      - <#9AA9AB>You need {rank} <#9AA9AB>or higher.
+    empty:
+      material: BARRIER
+      name: <#9AA9AB>Nothing here
+    main-head:
+      name: '{rank} <#FFFFFF>{player}'
+      lore:
+      - '<#9AA9AB>Staff shards: <#C084FC>{shards}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>your profile
+    main-ban:
+      material: IRON_AXE
+      name: <gradient:#E84A5F:#B3001B><bold>ʙᴀɴ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Ban a player (online or offline)
+      - <#9AA9AB>with a preset - again = x2
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-mute:
+      material: PAPER
+      name: <gradient:#F5C542:#E8B04A><bold>ᴍᴜᴛᴇ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Mute with a preset
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-warn:
+      material: BELL
+      name: <gradient:#E8B04A:#E84A5F><bold>ᴡᴀʀɴ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Give a warning
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-kick:
+      material: LEATHER_BOOTS
+      name: <gradient:#C084FC:#8A3FFC><bold>ᴋɪᴄᴋ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Kick from the server
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-alt:
+      material: ENDER_EYE
+      name: <gradient:#0FB5AE:#5CE1E6><bold>ᴀʟᴛ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Every account on every IP of a player
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-bans:
+      material: BARRIER
+      name: <gradient:#E84A5F:#B3001B><bold>ʙᴀɴs</bold></gradient>
+      lore:
+      - <#9AA9AB>Every active ban
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-mutes:
+      material: STRUCTURE_VOID
+      name: <gradient:#F5C542:#E8B04A><bold>ᴍᴜᴛᴇs</bold></gradient>
+      lore:
+      - <#9AA9AB>Every active mute
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-check:
+      material: SPYGLASS
+      name: <gradient:#0FB5AE:#5CE1E6><bold>ᴄʜᴇᴄᴋ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - '<#9AA9AB>Everything about a player:'
+      - <#9AA9AB>logins, bans, mutes, chats, commands ...
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-warnstaff:
+      material: GOLDEN_HELMET
+      name: <gradient:#E84A5F:#B3001B><bold>ᴡᴀʀɴ sᴛᴀғғ</bold></gradient>
+      lore:
+      - <#9AA9AB>Only staff with a lower rank
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-profile:
+      material: NAME_TAG
+      name: <gradient:#0FB5AE:#5CE1E6><bold>ᴘʀᴏғɪʟᴇ</bold></gradient>
+      lore:
+      - '<#9AA9AB>Your staff stats: today + total'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-management:
+      material: COMPARATOR
+      name: <gradient:#FF2E2E:#A80F2D><bold>ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</bold></gradient>
+      lore:
+      - '<#9AA9AB>Every staff member: rank, shards,'
+      - <#9AA9AB>chats, commands, what they did ...
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-addstaff:
+      material: LIME_DYE
+      name: <gradient:#3DDC84:#0FB5AE><bold>ᴀᴅᴅ sᴛᴀғғ</bold></gradient>
+      lore:
+      - <#9AA9AB>Give a player a staff rank
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-promote:
+      material: EMERALD
+      name: <gradient:#3DDC84:#0FB5AE><bold>ᴘʀᴏᴍᴏᴛᴇ sᴛᴀғғ</bold></gradient>
+      lore:
+      - <#9AA9AB>One rank up
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-demote:
+      material: REDSTONE
+      name: <gradient:#E84A5F:#B3001B><bold>ᴅᴇᴍᴏᴛᴇ sᴛᴀғғ</bold></gradient>
+      lore:
+      - <#9AA9AB>One rank down
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-stafflist:
+      material: PLAYER_HEAD
+      name: <gradient:#0FB5AE:#5CE1E6><bold>sᴛᴀғғ ʟɪsᴛ</bold></gradient>
+      lore:
+      - <#9AA9AB>Who is online, where they are
+      - <#9AA9AB>and when the others were online
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-reports:
+      material: WRITABLE_BOOK
+      name: <gradient:#F5C542:#E8B04A><bold>ʀᴇᴘᴏʀᴛs</bold></gradient>
+      lore:
+      - <#9AA9AB>Every report of the players
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-reset:
+      material: TNT
+      name: <gradient:#E84A5F:#B3001B><bold>ʀᴇsᴇᴛ ᴘʟᴀʏᴇʀ</bold></gradient>
+      lore:
+      - <#9AA9AB>Level, money, coins, skills, history ...
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    main-shards:
+      material: AMETHYST_SHARD
+      name: <gradient:#C084FC:#8A3FFC><bold>sᴛᴀғғ sʜᴀʀᴅs</bold></gradient>
+      lore:
+      - <#9AA9AB>You have <#C084FC>{shards}
+      - <#9AA9AB>top + rewards
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-logs:
+      material: KNOWLEDGE_BOOK
+      name: <gradient:#0FB5AE:#5CE1E6><bold>sᴛᴀғғ ʟᴏɢs</bold></gradient>
+      lore:
+      - '<#9AA9AB>Every action by category:'
+      - <#9AA9AB>bans, mutes, tp, vanish, freeze ...
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    main-vanish:
+      material: GLASS
+      name: <gradient:#0FB5AE:#5CE1E6><bold>ᴠᴀɴɪsʜ</bold></gradient>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>on / off
+    main-settings:
+      material: REPEATER
+      name: <gradient:#E8B04A:#F5C542><bold>sᴇᴛᴛɪɴɢs</bold></gradient>
+      lore:
+      - <#9AA9AB>Every setting of staff.yml
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    target-head:
+      name: <#FFFFFF>{player} {status}
+      lore:
+      - <#9AA9AB>Rank {rank}
+      - <#9AA9AB>Bans <#5CE1E6>{bans} <#4B5D5F>• <#9AA9AB>Mutes <#5CE1E6>{mutes} <#4B5D5F>•
+        <#9AA9AB>Warns <#5CE1E6>{warns}
+      - <#9AA9AB>Banned {banned} <#4B5D5F>• <#9AA9AB>Muted {muted}
+    preset:
+      material: '{material}'
+      name: <#FFFFFF>{name}
+      lore:
+      - '<#9AA9AB>Time: <#F5C542>{time}'
+      - '<#9AA9AB>Times before: <#5CE1E6>{before} <#4B5D5F>→ this is #{num}'
+      - '<#9AA9AB>Real time now: <#F5C542>{real}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    preset-note:
+      material: '{material}'
+      name: <#FFFFFF>{name}
+      lore:
+      - <#E8B04A>⚑ <#9AA9AB>{note}
+      - '<#9AA9AB>Time: <#F5C542>{time}'
+      - '<#9AA9AB>Times before: <#5CE1E6>{before} <#4B5D5F>→ this is #{num}'
+      - '<#9AA9AB>Real time now: <#F5C542>{real}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    mode-silent:
+      material: GRAY_DYE
+      name: <#5CE1E6><bold>sɪʟᴇɴᴛ</bold>
+      lore:
+      - <#9AA9AB>Only the staff sees it
+      - <#9AA9AB>{reason}
+    mode-public:
+      material: BELL
+      name: <#E8B04A><bold>ᴘᴜʙʟɪᴄ</bold>
+      lore:
+      - <#9AA9AB>Every player sees it
+      - <#9AA9AB>{reason}
+    mode-head:
+      name: <#FFFFFF>{player}
+      lore:
+      - '{kind} <#4B5D5F>• <#9AA9AB>{reason}'
+    active-entry:
+      name: <#FFFFFF>{player}
+      lore:
+      - '{lines}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>check
+    check-head:
+      name: <#FFFFFF>{player} {status}
+      lore:
+      - <#9AA9AB>Rank {rank} <#4B5D5F>• <#9AA9AB>Level <#5CE1E6>{level}
+      - '<#9AA9AB>First join: <#5CE1E6>{first}'
+      - '<#9AA9AB>Last online: <#5CE1E6>{last}'
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - '<#9AA9AB>IP: <#5CE1E6>{ip}'
+      - '<#9AA9AB>Alts: <#5CE1E6>{alts}'
+      - <#9AA9AB>Banned {banned} <#4B5D5F>• <#9AA9AB>Muted {muted}
+      - <#9AA9AB>Bans <#5CE1E6>{bans} <#4B5D5F>• <#9AA9AB>Mutes <#5CE1E6>{mutes} <#4B5D5F>•
+        <#9AA9AB>Warns <#5CE1E6>{warns} <#4B5D5F>({activewarns}) • <#9AA9AB>Kicks <#5CE1E6>{kicks}
+      - <#4B5D5F>{uuid}
+    check-logins:
+      material: CLOCK
+      name: <#3DDC84><bold>ʟᴏɢɪɴs + ʟᴏɢᴏᴜᴛs</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>search a date
+    check-bans:
+      material: BARRIER
+      name: <#E84A5F><bold>ʙᴀɴ ʟɪsᴛ</bold> <#4B5D5F>({bans})
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-mutes:
+      material: STRUCTURE_VOID
+      name: <#F5C542><bold>ᴍᴜᴛᴇ ʟɪsᴛ</bold> <#4B5D5F>({mutes})
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-warns:
+      material: BELL
+      name: <#E8B04A><bold>ᴡᴀʀɴ ʟɪsᴛ</bold> <#4B5D5F>({warns})
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-kicks:
+      material: LEATHER_BOOTS
+      name: <#C084FC><bold>ᴋɪᴄᴋ ʟɪsᴛ</bold> <#4B5D5F>({kicks})
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-chats:
+      material: OAK_SIGN
+      name: <#5CE1E6><bold>ᴄʜᴀᴛs</bold>
+      lore:
+      - <#9AA9AB>Every chat line of a day,
+      - <#9AA9AB>oldest first
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>date (+ time)
+    check-commands:
+      material: COMMAND_BLOCK
+      name: <#E8B04A><bold>ᴄᴏᴍᴍᴀɴᴅs</bold>
+      lore:
+      - <#9AA9AB>Every command of a day
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>date (+ time)
+    check-tp:
+      material: ENDER_PEARL
+      name: <#0FB5AE><bold>ᴛᴇʟᴇᴘᴏʀᴛ</bold>
+      lore:
+      - <#9AA9AB>Also when offline (last place)
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>go
+    check-alts:
+      material: ENDER_EYE
+      name: <#0FB5AE><bold>ᴀʟᴛs</bold>
+      lore:
+      - <#5CE1E6>{alts}
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>everything in chat
+    check-notes:
+      material: WRITABLE_BOOK
+      name: <#9AA9AB><bold>ɴᴏᴛᴇs</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>add one
+    check-freeze:
+      material: PACKED_ICE
+      name: <#5CE1E6><bold>ғʀᴇᴇᴢᴇ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>freeze
+    check-invsee:
+      material: CHEST
+      name: <#9AA9AB><bold>ɪɴᴠᴇɴᴛᴏʀʏ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-endersee:
+      material: ENDER_CHEST
+      name: <#C084FC><bold>ᴇɴᴅᴇʀ ᴄʜᴇsᴛ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-reset:
+      material: TNT
+      name: <#E84A5F><bold>ʀᴇsᴇᴛ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    check-ban:
+      material: IRON_AXE
+      name: <#E84A5F><bold>ʙᴀɴ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>presets
+    check-mute:
+      material: PAPER
+      name: <#F5C542><bold>ᴍᴜᴛᴇ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>presets
+    check-warn:
+      material: BELL
+      name: <#E8B04A><bold>ᴡᴀʀɴ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>presets
+    check-kick:
+      material: LEATHER_BOOTS
+      name: <#C084FC><bold>ᴋɪᴄᴋ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>presets
+    hist-active:
+      material: RED_DYE
+      name: <#E84A5F>#{id} <#FFFFFF>{reason}
+      lore:
+      - '{lines}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Shift-click <#4B5D5F>» <#3DDC84>revoke
+    hist-over:
+      material: GRAY_DYE
+      name: <#9AA9AB>#{id} {reason}
+      lore:
+      - '{lines}'
+    log-entry:
+      material: '{material}'
+      name: <#5CE1E6>{time}
+      lore:
+      - <#FFFFFF>{text}
+    log-entry-chats:
+      material: PAPER
+    log-entry-commands:
+      material: COMMAND_BLOCK
+    log-entry-logins:
+      material: CLOCK
+    log-search:
+      material: COMPASS
+      name: <#5CE1E6><bold>sᴇᴀʀᴄʜ ᴀ ᴅᴀᴛᴇ</bold>
+      lore:
+      - '<#9AA9AB>now: <#5CE1E6>{date}'
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>year month day [hour] [minute]
+    log-line:
+      material: PAPER
+      name: <#5CE1E6>{time} <#FFFFFF>{player}
+      lore:
+      - <#9AA9AB>{text}
+    log-filter-player:
+      material: PLAYER_HEAD
+      name: <#5CE1E6><bold>ᴏɴʟʏ ᴏɴᴇ ᴘʟᴀʏᴇʀ</bold>
+      lore:
+      - '<#9AA9AB>now: <#5CE1E6>{player}'
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    log-file:
+      material: MAP
+      name: <#9AA9AB><bold>ᴛʜᴇ ғɪʟᴇ</bold>
+      lore:
+      - <#9AA9AB>data/logs/<category>/<date>.log
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show the path
+    access-grant:
+      material: TRIPWIRE_HOOK
+      name: '<#5CE1E6>staffgen.{action}'
+      lore:
+      - '<#9AA9AB>Configured roles: <#FFFFFF>{ranks}'
+    logcat:
+      material: BOOK
+      name: '{name}'
+      lore:
+      - '<#9AA9AB>Days with a log: <#5CE1E6>{days}'
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+    staff-entry:
+      name: '{rank} <#FFFFFF>{player}'
+      lore:
+      - '{status} <#4B5D5F>• <#9AA9AB>last <#5CE1E6>{last}'
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - '<#9AA9AB>Staff since: <#5CE1E6>{since}'
+      - '<#9AA9AB>Shards: <#C084FC>{shards} <#4B5D5F>• <#9AA9AB>staff warns <#E84A5F>{staffwarns}'
+      - '<#9AA9AB>Today: <#5CE1E6>{bans-today} <#9AA9AB>bans • <#5CE1E6>{mutes-today}
+        <#9AA9AB>mutes • <#5CE1E6>{reports-today} <#9AA9AB>reports'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    staff-entry-higher:
+      name: '{rank} <#4B5D5F>{player}'
+      lore:
+      - <#E84A5F>🔒 <#9AA9AB>Same or higher rank than you
+    list-online:
+      name: '{rank} <#FFFFFF>{player} {status}'
+      lore:
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - '<#9AA9AB>Today online: <#5CE1E6>{playtoday}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>teleport
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>profile
+    list-offline:
+      name: '{rank} <#9AA9AB>{player} {status}'
+      lore:
+      - '<#9AA9AB>Last online: <#5CE1E6>{last}'
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>teleport to the last place
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>profile
+    add-staff:
+      material: LIME_DYE
+      name: <#3DDC84><bold>+ ᴀᴅᴅ sᴛᴀғғ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the name
+    profile-head:
+      name: '{rank} <#FFFFFF>{player} {status}'
+      lore:
+      - '<#9AA9AB>Staff since: <#5CE1E6>{since}'
+      - '<#9AA9AB>Last online: <#5CE1E6>{last}'
+      - '<#9AA9AB>Place: <#5CE1E6>{location}'
+      - '<#9AA9AB>Shards: <#C084FC>{shards}'
+      - '<#9AA9AB>Staff warns: <#E84A5F>{staffwarns}'
+    stat-bans:
+      material: IRON_AXE
+      name: <#E84A5F><bold>ʙᴀɴs</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{bans-today}'
+      - '<#9AA9AB>Total: <#FFFFFF>{bans}'
+    stat-mutes:
+      material: PAPER
+      name: <#F5C542><bold>ᴍᴜᴛᴇs</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{mutes-today}'
+      - '<#9AA9AB>Total: <#FFFFFF>{mutes}'
+    stat-warns:
+      material: BELL
+      name: <#E8B04A><bold>ᴡᴀʀɴs</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{warns-today}'
+      - '<#9AA9AB>Total: <#FFFFFF>{warns}'
+    stat-kicks:
+      material: LEATHER_BOOTS
+      name: <#C084FC><bold>ᴋɪᴄᴋs</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{kicks-today}'
+      - '<#9AA9AB>Total: <#FFFFFF>{kicks}'
+    stat-reports:
+      material: WRITABLE_BOOK
+      name: <#F5C542><bold>ʀᴇᴘᴏʀᴛs ᴄʜᴇᴄᴋᴇᴅ</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{reports-today}'
+      - '<#9AA9AB>Total: <#FFFFFF>{reports}'
+    stat-shards:
+      material: AMETHYST_SHARD
+      name: <#C084FC><bold>sʜᴀʀᴅs</bold>
+      lore:
+      - <#FFFFFF>{shards}
+    stat-time:
+      material: CLOCK
+      name: <#5CE1E6><bold>ᴏɴʟɪɴᴇ ᴛɪᴍᴇ</bold>
+      lore:
+      - '<#9AA9AB>Today: <#FFFFFF>{playtoday}'
+      - '<#9AA9AB>Total: <#FFFFFF>{playtime}'
+    panel-profile:
+      material: NAME_TAG
+      name: <#5CE1E6><bold>ᴘʀᴏғɪʟᴇ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    panel-check:
+      material: SPYGLASS
+      name: <#0FB5AE><bold>ᴄʜᴇᴄᴋ</bold>
+      lore:
+      - <#9AA9AB>logins, punishments, alts ...
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    panel-chats:
+      material: OAK_SIGN
+      name: <#5CE1E6><bold>ᴄʜᴀᴛs</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+    panel-commands:
+      material: COMMAND_BLOCK
+      name: <#E8B04A><bold>ᴄᴏᴍᴍᴀɴᴅs</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>today
+    panel-actions:
+      material: KNOWLEDGE_BOOK
+      name: <#0FB5AE><bold>ᴡʜᴀᴛ ʜᴇ ᴅɪᴅ</bold>
+      lore:
+      - <#9AA9AB>every staff log of this member
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    panel-shards:
+      material: AMETHYST_SHARD
+      name: <#C084FC><bold>sʜᴀʀᴅs</bold> <#4B5D5F>({shards})
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>give / take
+    panel-warn:
+      material: GOLDEN_HELMET
+      name: <#E84A5F><bold>sᴛᴀғғ ᴡᴀʀɴ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type the reason
+    panel-promote:
+      material: EMERALD
+      name: <#3DDC84><bold>▲ ᴘʀᴏᴍᴏᴛᴇ</bold>
+      lore:
+      - <#9AA9AB>now {rank}
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>one rank up
+    panel-setrank:
+      material: NAME_TAG
+      name: <#E8B04A><bold>sᴇᴛ ʀᴀɴᴋ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    panel-demote:
+      material: REDSTONE
+      name: <#E84A5F><bold>▼ ᴅᴇᴍᴏᴛᴇ</bold>
+      lore:
+      - <#9AA9AB>now {rank}
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>one rank down
+    panel-remove:
+      material: BARRIER
+      name: <#E84A5F><bold>ʀᴇᴍᴏᴠᴇ ғʀᴏᴍ sᴛᴀғғ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Shift-click <#4B5D5F>» <#E84A5F>remove
+    rank-entry:
+      material: LEATHER_HELMET
+      name: '{rank}'
+      lore:
+      - <#9AA9AB>Level <#5CE1E6>{level} <#4B5D5F>• {team}
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>give
+    rank-entry-now:
+      material: GOLDEN_HELMET
+      name: '{rank} <#3DDC84>✔'
+      lore:
+      - <#9AA9AB>Level <#5CE1E6>{level} <#4B5D5F>• {team}
+      - <#3DDC84>now
+    rank-entry-locked:
+      material: GRAY_DYE
+      name: '{rank}'
+      lore:
+      - <#E84A5F>🔒 <#9AA9AB>not under your rank
+    rank-remove:
+      material: BARRIER
+      name: <#E84A5F><bold>ɴᴏ sᴛᴀғғ ʀᴀɴᴋ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Shift-click <#4B5D5F>» <#E84A5F>remove {player}
+    report-open:
+      material: '{material}'
+      name: <#F5C542>#{id} {category}
+      lore:
+      - '{status} <#4B5D5F>• {date}'
+      - <#5CE1E6>{reporter} <#4B5D5F>→ <#FFFFFF>{player} <#4B5D5F>({type})
+      - <#FFFFFF>{text}
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    report-progress:
+      material: '{material}'
+      name: <#5CE1E6>#{id} {category}
+      lore:
+      - '{status} <#4B5D5F>• {staff} • {date}'
+      - <#5CE1E6>{reporter} <#4B5D5F>→ <#FFFFFF>{player} <#4B5D5F>({type})
+      - <#FFFFFF>{text}
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    report-done:
+      material: LIME_DYE
+      name: <#3DDC84>#{id} {category}
+      lore:
+      - '{status} <#4B5D5F>• {staff}'
+      - <#5CE1E6>{reporter} <#4B5D5F>→ <#FFFFFF>{player}
+      - <#9AA9AB>{text}
+    report-rejected:
+      material: RED_DYE
+      name: <#E84A5F>#{id} {category}
+      lore:
+      - '{status} <#4B5D5F>• {staff}'
+      - <#5CE1E6>{reporter} <#4B5D5F>→ <#FFFFFF>{player}
+      - <#9AA9AB>{text}
+    report-filter:
+      material: HOPPER
+      name: <#5CE1E6><bold>ғɪʟᴛᴇʀ</bold> <#4B5D5F>• {filter}
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>next
+    report-info:
+      material: '{material}'
+      name: '<#F5C542><bold>ʀᴇᴘᴏʀᴛ #{id}</bold> <#4B5D5F>• {category}'
+      lore:
+      - '{status}'
+      - '<#9AA9AB>From: <#5CE1E6>{reporter}'
+      - '<#9AA9AB>About: <#FFFFFF>{player} <#4B5D5F>({type})'
+      - '<#9AA9AB>Date: <#5CE1E6>{date}'
+      - '<#9AA9AB>Text: <#FFFFFF>{text}'
+      - '<#9AA9AB>Staff: <#5CE1E6>{staff} <#4B5D5F>• <#9AA9AB>note: {note}'
+    report-set-open:
+      material: YELLOW_DYE
+      name: <#F5C542><bold>ɴᴏᴛ ᴄʜᴇᴄᴋᴇᴅ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>set
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>with a note
+    report-set-progress:
+      material: LIGHT_BLUE_DYE
+      name: <#5CE1E6><bold>ɪɴ ᴘʀᴏɢʀᴇss</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>set
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>with a note
+    report-set-done:
+      material: LIME_DYE
+      name: <#3DDC84><bold>ᴄʜᴇᴄᴋᴇᴅ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>set
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>with a note
+    report-set-rejected:
+      material: RED_DYE
+      name: <#E84A5F><bold>ʀᴇᴊᴇᴄᴛᴇᴅ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>set
+      - <#0FB5AE>▸ <#9AA9AB>Right click <#4B5D5F>» <#5CE1E6>with a note
+    report-tp:
+      material: ENDER_PEARL
+      name: <#0FB5AE><bold>ᴛᴇʟᴇᴘᴏʀᴛ</bold>
+      lore:
+      - <#9AA9AB>to where the report was sent
+    report-check-target:
+      material: SPYGLASS
+      name: <#E84A5F><bold>ᴄʜᴇᴄᴋ {player}</bold>
+      lore:
+      - ''
+    report-check-reporter:
+      material: SPYGLASS
+      name: <#5CE1E6><bold>ᴄʜᴇᴄᴋ {reporter}</bold>
+      lore:
+      - ''
+    rp-cat:
+      material: '{material}'
+      name: '{name}'
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    rp-info:
+      material: WRITABLE_BOOK
+      name: <#F5C542><bold>ʏᴏᴜʀ ʀᴇᴘᴏʀᴛ</bold>
+      lore:
+      - '{category} <#4B5D5F>• {type}'
+      - '<#9AA9AB>About: <#FFFFFF>{player}'
+      - <#FFFFFF>{text}
+    rp-send:
+      material: LIME_CONCRETE
+      name: <#3DDC84><bold>✔ sᴇɴᴅ</bold>
+      lore:
+      - <#9AA9AB>The staff gets it at once
+    rp-cancel:
+      material: RED_CONCRETE
+      name: <#E84A5F><bold>✖ ᴄᴀɴᴄᴇʟ</bold>
+      lore:
+      - ''
+    reset-entry:
+      material: '{material}'
+      name: '{name}'
+      lore:
+      - <#9AA9AB>of <#FFFFFF>{player}
+      - <#E84A5F>▸ <#9AA9AB>Shift-click <#4B5D5F>» <#E84A5F>reset
+    shard-reward:
+      material: '{material}'
+      name: '{name}'
+      lore:
+      - <#9AA9AB>Costs <#C084FC>{cost} <#9AA9AB>shards
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>get it
+    shard-reward-locked:
+      material: GRAY_DYE
+      name: '{name}'
+      lore:
+      - <#9AA9AB>Costs <#C084FC>{cost} <#9AA9AB>shards
+      - <#E84A5F>🔒 <#9AA9AB>you have {shards}
+    shard-top:
+      material: NETHER_STAR
+      name: <gradient:#C084FC:#8A3FFC><bold>ᴛᴏᴘ sʜᴀʀᴅs</bold></gradient>
+      lore:
+      - '{lines}'
+      - ''
+      - '<#9AA9AB>You: <#C084FC>{shards}'
+    # ---------- v2.2 ----------
+    main-staffmode:
+      material: NETHER_STAR
+      name: <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ ᴍᴏᴅᴇ</bold></gradient>
+      lore:
+      - <#9AA9AB>Tools in the hotbar, fly, god
+      - <#9AA9AB>Your inventory is saved
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>on / off
+    main-inspect:
+      material: SPYGLASS
+      name: <gradient:#E8B04A:#F5C542><bold>ɪɴsᴘᴇᴄᴛ</bold></gradient>
+      lore:
+      - <#9AA9AB>Inventory, armor + info
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-punish:
+      material: IRON_AXE
+      name: <gradient:#E84A5F:#FF8A9A><bold>ᴘᴜɴɪsʜ</bold></gradient>
+      lore:
+      - <#9AA9AB>Every preset in one menu
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-history:
+      material: WRITABLE_BOOK
+      name: <gradient:#C084FC:#E0B3FF><bold>ʜɪsᴛᴏʀʏ</bold></gradient>
+      lore:
+      - <#9AA9AB>Every punishment of a player
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-freeze:
+      material: PACKED_ICE
+      name: <gradient:#5CE1E6:#B3F0FF><bold>ғʀᴇᴇᴢᴇ</bold></gradient>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-stats:
+      material: BOOK
+      name: <gradient:#3DDC84:#9BF0C0><bold>ᴍʏ sᴛᴀᴛs</bold></gradient>
+      lore:
+      - <#9AA9AB>/wsstats [staff] [today|week|month|all]
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show
+    main-top:
+      material: GOLD_INGOT
+      name: <gradient:#FFF4B8:#FFBF26><bold>sᴛᴀғғ ᴛᴏᴘ</bold></gradient>
+      lore:
+      - <#9AA9AB>/wstop [actions|time|reports|rating]
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show
+    main-notes:
+      material: PAPER
+      name: <gradient:#5CE1E6:#0FB5AE><bold>ɴᴏᴛᴇs</bold></gradient>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-undo:
+      material: MAGMA_CREAM
+      name: <gradient:#F5C542:#E8B04A><bold>ᴜɴᴅᴏ</bold></gradient>
+      lore:
+      - <#9AA9AB>Takes back the newest punishment
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type a name
+    main-rtp:
+      material: COMPASS
+      name: <gradient:#0FB5AE:#5CE1E6><bold>ʀᴀɴᴅᴏᴍ ᴛᴘ</bold></gradient>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>go
+    main-pin:
+      material: OAK_SIGN
+      name: <gradient:#E8B04A:#F5C542><bold>ᴘɪɴɴᴇᴅ</bold></gradient>
+      lore:
+      - <#9AA9AB>The pinned staff message
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show
+    main-access:
+      material: TRIPWIRE_HOOK
+      name: <gradient:#FFF4B8:#FFBF26><bold>ᴀᴄᴄᴇss</bold></gradient>
+      lore:
+      - <#9AA9AB>Who may use what
+      - <#9AA9AB>(every node + every button)
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-head:
+      name: <#FFFFFF><bold>{player}</bold> <#4B5D5F>• {status}
+      lore:
+      - <#9AA9AB>Rank {rank}
+      - <#9AA9AB>Health <#E84A5F>{health}<#4B5D5F>/{maxhealth} <#4B5D5F>• <#9AA9AB>Food
+        <#F5C542>{food}
+      - <#9AA9AB>XP level <#3DDC84>{xp} <#4B5D5F>• <#9AA9AB>WM level <#5CE1E6>{level}
+      - <#9AA9AB>Money <#3DDC84>{money}
+      - <#9AA9AB>Game mode <#5CE1E6>{gamemode} <#4B5D5F>• <#9AA9AB>Ping <#5CE1E6>{ping}ms
+      - <#9AA9AB>Place <#5CE1E6>{location}
+      - <#9AA9AB>Play time <#5CE1E6>{playtime}
+      - <#9AA9AB>First join <#5CE1E6>{first}
+      - <#9AA9AB>Alts <#5CE1E6>{alts}
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>refresh
+    insp-location:
+      material: ENDER_PEARL
+      name: <#5CE1E6><bold>ᴛᴇʟᴇᴘᴏʀᴛ</bold>
+      lore:
+      - <#9AA9AB>{location}
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>go
+    insp-freeze:
+      material: PACKED_ICE
+      name: <#5CE1E6><bold>ғʀᴇᴇᴢᴇ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>on / off
+    insp-check:
+      material: SPYGLASS
+      name: <#E8B04A><bold>ᴄʜᴇᴄᴋ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-punish:
+      material: IRON_AXE
+      name: <#E84A5F><bold>ᴘᴜɴɪsʜ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-history:
+      material: WRITABLE_BOOK
+      name: <#C084FC><bold>ʜɪsᴛᴏʀʏ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-notes:
+      material: PAPER
+      name: <#5CE1E6><bold>ɴᴏᴛᴇs</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>show
+    insp-endersee:
+      material: ENDER_CHEST
+      name: <#C084FC><bold>ᴇɴᴅᴇʀ ᴄʜᴇsᴛ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-invsee:
+      material: CHEST
+      name: <#E8B04A><bold>ʟɪᴠᴇ ɪɴᴠᴇɴᴛᴏʀʏ</bold>
+      lore:
+      - <#9AA9AB>Change it (invsee-edit)
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    insp-spectate:
+      material: ENDER_EYE
+      name: <#5CE1E6><bold>sᴘᴇᴄᴛᴀᴛᴇ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>watch
+    punish-entry:
+      material: '{material}'
+      name: '{kind} <#4B5D5F>┃ <#FFFFFF>{name}'
+      lore:
+      - '<#9AA9AB>Time now: <#5CE1E6>{real} <#4B5D5F>(#{num})'
+      - '<#9AA9AB>Given before: <#5CE1E6>{before}'
+      - <#4B5D5F>{note}
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>choose
+    punish-entry-locked:
+      material: GRAY_DYE
+      name: '{kind} <#4B5D5F>┃ <#9AA9AB>{name}'
+      lore:
+      - <#E84A5F>🔒 <#9AA9AB>Needs {rank}
+    punish-evidence:
+      material: PAPER
+      name: <#E8B04A><bold>ᴇᴠɪᴅᴇɴᴄᴇ</bold>
+      lore:
+      - '<#9AA9AB>Now: <#FFFFFF>{evidence}'
+      - <#9AA9AB>A link / text, saved with it
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>type it
+    punish-history:
+      material: WRITABLE_BOOK
+      name: <#C084FC><bold>ʜɪsᴛᴏʀʏ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>{player}
+    frozen-info:
+      material: PACKED_ICE
+      name: <#5CE1E6><bold>❄ ʏᴏᴜ ᴀʀᴇ ғʀᴏᴢᴇɴ</bold>
+      lore:
+      - <#9AA9AB>A staff member wants to check you.
+      - <#9AA9AB>Talk in the chat - only the staff sees it.
+      - ''
+      - <#E84A5F>Leaving = a ban for 1 day!
+    frozen-talk:
+      material: WRITABLE_BOOK
+      name: <#3DDC84><bold>ᴛᴀʟᴋ ᴛᴏ ᴛʜᴇ sᴛᴀғғ</bold>
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>call the staff
+    frozen-close:
+      material: BARRIER
+      name: <#9AA9AB>ᴄʟᴏsᴇ
+    review-1:
+      material: RED_STAINED_GLASS_PANE
+      name: <#E84A5F>★<#4B5D5F>★★★★
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>1 star
+    review-2:
+      material: ORANGE_STAINED_GLASS_PANE
+      name: <#E8B04A>★★<#4B5D5F>★★★
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>2 stars
+    review-3:
+      material: YELLOW_STAINED_GLASS_PANE
+      name: <#F5C542>★★★<#4B5D5F>★★
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>3 stars
+    review-4:
+      material: LIME_STAINED_GLASS_PANE
+      name: <#9BF0C0>★★★★<#4B5D5F>★
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>4 stars
+    review-5:
+      material: GREEN_STAINED_GLASS_PANE
+      name: <#3DDC84>★★★★★
+      lore:
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>5 stars
+    review-skip:
+      material: BARRIER
+      name: <#9AA9AB>ɴᴏ ʀᴀᴛɪɴɢ
+    access-node:
+      material: TRIPWIRE_HOOK
+      name: <#FFFFFF>{node}
+      lore:
+      - <#9AA9AB>{desc}
+      - '<#9AA9AB>Rank: {rank} <#9AA9AB>or higher'
+      - '<#9AA9AB>Players: <#5CE1E6>{players}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Left <#4B5D5F>» <#5CE1E6>1 rank higher
+      - <#0FB5AE>▸ <#9AA9AB>Right <#4B5D5F>» <#5CE1E6>1 rank lower
+      - <#0FB5AE>▸ <#9AA9AB>Shift-left <#4B5D5F>» <#5CE1E6>owner only
+      - <#0FB5AE>▸ <#9AA9AB>Shift-right <#4B5D5F>» <#5CE1E6>give a player
+      - <#0FB5AE>▸ <#9AA9AB>Q <#4B5D5F>» <#5CE1E6>take from a player
+    access-node-owner:
+      material: GOLD_NUGGET
+      name: <#FFFFFF>{node}
+      lore:
+      - <#9AA9AB>{desc}
+      - '<#9AA9AB>Rank: {rank}'
+      - '<#9AA9AB>Players: <#5CE1E6>{players}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Left <#4B5D5F>» <#5CE1E6>1 rank higher
+      - <#0FB5AE>▸ <#9AA9AB>Right <#4B5D5F>» <#5CE1E6>1 rank lower
+      - <#0FB5AE>▸ <#9AA9AB>Shift-right <#4B5D5F>» <#5CE1E6>give a player
+      - <#0FB5AE>▸ <#9AA9AB>Q <#4B5D5F>» <#5CE1E6>take from a player
+    access-buttons:
+      material: STONE_BUTTON
+      name: <#E8B04A><bold>ᴍᴇɴᴜ ʙᴜᴛᴛᴏɴs</bold>
+      lore:
+      - <#9AA9AB>Give ONE button its own rank
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    access-menu:
+      material: CHEST
+      name: <#FFFFFF>{menu}
+      lore:
+      - '<#9AA9AB>Buttons: <#5CE1E6>{count}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open
+    access-button:
+      name: <#FFFFFF><bold>{button}</bold>
+      lore:
+      - ''
+      - <#4B5D5F>━━━━━━━━━━━━
+      - <#9AA9AB>Button <#FFFFFF>{button} <#4B5D5F>({node})
+      - '<#9AA9AB>Rank: {rank}'
+      - ''
+      - <#0FB5AE>▸ <#9AA9AB>Left <#4B5D5F>» <#5CE1E6>1 rank higher
+      - <#0FB5AE>▸ <#9AA9AB>Right <#4B5D5F>» <#5CE1E6>1 rank lower
+      - <#0FB5AE>▸ <#9AA9AB>Shift-left <#4B5D5F>» <#5CE1E6>owner only
+      - <#0FB5AE>▸ <#9AA9AB>Shift-right <#4B5D5F>» <#5CE1E6>give a player
+      - <#0FB5AE>▸ <#9AA9AB>Q <#4B5D5F>» <#5CE1E6>take from a player
+
+  # what a command shows when it is used without arguments
+  words:
+    report-filter-pending: '<#F5C542>Pending'
+    report-filter-all: '<#FFFFFF>All'
+    report-filter-open: '<#F5C542>Not checked'
+    report-filter-progress: '<#5CE1E6>In progress'
+    report-filter-done: '<#3DDC84>Checked'
+    report-filter-rejected: '<#E84A5F>Rejected'
+    report-state-open: '<#F5C542>● Not checked'
+    report-state-progress: '<#5CE1E6>● In progress'
+    report-state-done: '<#3DDC84>● Checked'
+    report-state-rejected: '<#E84A5F>● Rejected'
+    v-yes: <#3DDC84>ʏᴇs
+    v-no: <#E84A5F>ɴᴏ
+    owner-only: <gradient:#FFF4B8:#FFBF26:#E68A00><bold>ᴏᴡɴᴇʀ</bold></gradient>
+    console: <#E8B04A><bold>ᴄᴏɴsᴏʟᴇ</bold>
+    no-rank: <#9AA9AB>ᴍᴇᴍʙᴇʀ
+    permanent: <#E84A5F>ᴘᴇʀᴍᴀɴᴇɴᴛ
+    repeat-format: '{reason} <#4B5D5F>#{num}'
+    own-reason: <#9AA9AB>ʏᴏᴜʀ ᴏᴡɴ ʀᴇᴀsᴏɴ
+    mode-public: <#E8B04A>ᴘᴜʙʟɪᴄ
+    mode-silent: <#5CE1E6>sɪʟᴇɴᴛ
+    kind-ban: <#E84A5F>ʙᴀɴ
+    kind-mute: <#F5C542>ᴍᴜᴛᴇ
+    kind-warn: <#E8B04A>ᴡᴀʀɴ
+    kind-kick: <#C084FC>ᴋɪᴄᴋ
+    state-active: <#E84A5F>● ᴀᴄᴛɪᴠᴇ
+    state-over: <#4B5D5F>● ᴏᴠᴇʀ
+    online: <#3DDC84>● ᴏɴʟɪɴᴇ
+    offline: <#E84A5F>● ᴏғғʟɪɴᴇ
+    vanished: <#5CE1E6>● ᴠᴀɴɪsʜᴇᴅ
+    now: <#3DDC84>ɴᴏᴡ
+    hidden: <#4B5D5F>ʜɪᴅᴅᴇɴ
+    is-yes: <#E84A5F>ʏᴇs
+    is-no: <#3DDC84>ɴᴏ
+    alt-banned: ' <#E84A5F>[ʙᴀɴɴᴇᴅ]'
+    everybody: ᴇᴠᴇʀʏʙᴏᴅʏ
+    team-special: <#C48AFF>sᴘᴇᴄɪᴀʟ ʀᴀɴᴋ <#4B5D5F>(ɴᴏᴛ ɪɴ ᴛʀᴀᴄᴋ)
+    team-helper: <#FFE45C>ʜᴇʟᴘᴇʀ ᴛᴇᴀᴍ
+    team-mod: <#6FBBFF>ᴍᴏᴅᴇʀᴀᴛɪᴏɴ ᴛᴇᴀᴍ
+    team-management: <#FF2E2E>ᴍᴀɴᴀɢᴇᴍᴇɴᴛ
+    filter-open: <#F5C542>ᴏᴘᴇɴ
+    filter-progress: <#5CE1E6>ɪɴ ᴘʀᴏɢʀᴇss
+    filter-done: <#3DDC84>ᴄʜᴇᴄᴋᴇᴅ
+    filter-rejected: <#E84A5F>ʀᴇᴊᴇᴄᴛᴇᴅ
+    filter-all: <#9AA9AB>ᴀʟʟ
+    log-chats: <#5CE1E6>ᴄʜᴀᴛs
+    log-commands: <#E8B04A>ᴄᴏᴍᴍᴀɴᴅs
+    log-logins: <#3DDC84>ʟᴏɢɪɴs
+    log-rank: <#F5C542>ʀᴀɴᴋ ᴄʜᴀɴɢᴇs
+    log-shard: <#C084FC>sʜᴀʀᴅs
+    log-reset: <#E84A5F>ʀᴇsᴇᴛs
+    log-note: <#9AA9AB>ɴᴏᴛᴇs
+    log-chat: <#5CE1E6>sᴛᴀғғ ᴄʜᴀᴛ
+    log-broadcast: <#F5C542>ʙʀᴏᴀᴅᴄᴀsᴛs
+    log-other: <#9AA9AB>ᴏᴛʜᴇʀ
+    log-ban: <#E84A5F>ʙᴀɴs
+    log-mute: <#E8B04A>ᴍᴜᴛᴇs
+    log-warn: <#F5C542>ᴡᴀʀɴs
+    log-kick: <#E8B04A>ᴋɪᴄᴋs
+    log-unban: <#3DDC84>ᴜɴʙᴀɴs
+    log-unmute: <#3DDC84>ᴜɴᴍᴜᴛᴇs
+    log-unwarn: <#3DDC84>ᴜɴᴡᴀʀɴs
+    log-tp: <#5CE1E6>ᴛᴇʟᴇᴘᴏʀᴛs
+    log-vanish: <#5CE1E6>ᴠᴀɴɪsʜ
+    log-freeze: <#9EE7FF>ғʀᴇᴇᴢᴇ
+    log-invsee: <#E8B04A>ɪɴᴠᴇɴᴛᴏʀʏ ʟᴏᴏᴋs
+    log-report: <#F5C542>ʀᴇᴘᴏʀᴛs
+    log-appeal: <#5CE1E6>ᴀᴘᴘᴇᴀʟs
+    log-staffwarn: <#E84A5F>sᴛᴀғғ ᴡᴀʀɴs
+    log-staffmode: <#0FB5AE>sᴛᴀғғ ᴍᴏᴅᴇ
+    log-inspect: <#5CE1E6>ɪɴsᴘᴇᴄᴛ
+    log-undo: <#E8B04A>ᴜɴᴅᴏ
+    log-review: <#F5C542>ʀᴇᴠɪᴇᴡs
+    log-announce: <#F5C542>ᴀɴɴᴏᴜɴᴄᴇs
+    log-afk: <#9AA9AB>ᴀғᴋ
+    log-alts: <#E84A5F>ᴀʟᴛs
+    log-access: <#FF2E2E>ᴀᴄᴄᴇss ᴄʜᴀɴɢᴇs
+    log-anticheat: <#E84A5F>ᴀɴᴛɪᴄʜᴇᴀᴛ
+    log-settings: <#FF2E2E>sᴇᴛᴛɪɴɢs
+    alt-muted: ' <#F5C542>[ᴍᴜᴛᴇᴅ]'
+    state-revoked: <#9AA9AB>● ʀᴇᴠᴏᴋᴇᴅ
+    range-today: ᴛᴏᴅᴀʏ
+    range-week: ʟᴀsᴛ 7 ᴅᴀʏs
+    range-month: ʟᴀsᴛ 30 ᴅᴀʏs
+    range-all: ᴀʟʟ ᴛɪᴍᴇ
+    range-lastweek: ʟᴀsᴛ ᴡᴇᴇᴋ
+    top-actions: ᴀᴄᴛɪᴏɴs
+    top-time: ᴘʟᴀʏ ᴛɪᴍᴇ
+    top-reports: ʀᴇᴘᴏʀᴛs
+    top-rating: ʀᴀᴛɪɴɢ
+    menu-main: ᴍᴀɪɴ ᴍᴇɴᴜ
+    menu-check: ᴄʜᴇᴄᴋ
+    menu-panel: sᴛᴀғғ ᴘᴀɴᴇʟ
+    menu-inspect: ɪɴsᴘᴇᴄᴛ
+    menu-frozen: ғʀᴏᴢᴇɴ
+    # shown in the access editor
+    node-desc:
+      access-edit: This editor
+      staffmode: /wsm staff mode
+      vanish-see: See vanished staff
+      vanish-others: /wv <player>
+      inspect: /winspect
+      anticheat-alerts: CPS / reach alerts + /wcps
+      anticheat-bypass: Never checked
+      punish: /wpunish menu
+      history: /whistory
+      stats: /wsstats (own)
+      stats-others: /wsstats <staff>
+      top: /wstop
+      afk-alerts: AFK staff alerts
+      review-alerts: Low ratings alerts
+      notes-delete: Delete notes of others
+      announce: /wsannounce /wspin
+      alt-bypass: Never checked on join
+  ranks:
+    tester:
+      level: 1
+      name: '&#E0B3FF&lᴛ&#D29FFF&lᴇ&#C48AFF&ls&#B776FF&lᴛ&#A961FF&lᴇ&#9B4DFF&lʀ'
+      prefix: '&#E0B3FF&lᴛ&#D29FFF&lᴇ&#C48AFF&ls&#B776FF&lᴛ&#A961FF&lᴇ&#9B4DFF&lʀ &r'
+      lp-group: tester
+      # false = the rank stays, but it is not in the LuckPerms track (promote / demote skip it)
+      in-track: false
+      weight: 10
+      staff: false
+      op: false
+      team: special
+    builder:
+      level: 2
+      name: '&#FFD0A0&lʙ&#FFC58A&lᴜ&#FFB973&lɪ&#FFAE5D&lʟ&#FFA347&lᴅ&#FF9730&lᴇ&#FF8C1A&lʀ'
+      prefix: '&#FFD0A0&lʙ&#FFC58A&lᴜ&#FFB973&lɪ&#FFAE5D&lʟ&#FFA347&lᴅ&#FF9730&lᴇ&#FF8C1A&lʀ
+        &r'
+      lp-group: builder
+      # false = the rank stays, but it is not in the LuckPerms track (promote / demote skip it)
+      in-track: false
+      weight: 20
+      staff: false
+      op: false
+      team: special
+    jr-helper:
+      level: 3
+      name: '&#FFF6B0&lᴊ&#FFF3A4&lʀ &#FFF198&lʜ&#FFEE8C&lᴇ&#FFEC80&lʟ&#FFE974&lᴘ&#FFE768&lᴇ&#FFE45C&lʀ'
+      prefix: '&#FFF6B0&lᴊ&#FFF3A4&lʀ &#FFF198&lʜ&#FFEE8C&lᴇ&#FFEC80&lʟ&#FFE974&lᴘ&#FFE768&lᴇ&#FFE45C&lʀ
+        &r'
+      lp-group: jr-helper
+      weight: 30
+      staff: true
+      op: false
+      team: helper
+    helper:
+      level: 4
+      name: '&#FFE45C&lʜ&#FFDD4A&lᴇ&#FFD737&lʟ&#FFD025&lᴘ&#FFCA12&lᴇ&#FFC300&lʀ'
+      prefix: '&#FFE45C&lʜ&#FFDD4A&lᴇ&#FFD737&lʟ&#FFD025&lᴘ&#FFCA12&lᴇ&#FFC300&lʀ &r'
+      lp-group: helper
+      weight: 40
+      staff: true
+      op: false
+      team: helper
+    sr-helper:
+      level: 5
+      name: '&#FFC300&ls&#FABD00&lʀ &#F4B700&lʜ&#EFB100&lᴇ&#E9AC00&lʟ&#E4A600&lᴘ&#DEA000&lᴇ&#D99A00&lʀ'
+      prefix: '&#FFC300&ls&#FABD00&lʀ &#F4B700&lʜ&#EFB100&lᴇ&#E9AC00&lʟ&#E4A600&lᴘ&#DEA000&lᴇ&#D99A00&lʀ
+        &r'
+      lp-group: sr-helper
+      weight: 50
+      staff: true
+      op: false
+      team: helper
+    jr-mod:
+      level: 6
+      name: '&#B8E0FF&lᴊ&#A6D7FF&lʀ &#94CEFF&lᴍ&#81C4FF&lᴏ&#6FBBFF&lᴅ'
+      prefix: '&#B8E0FF&lᴊ&#A6D7FF&lʀ &#94CEFF&lᴍ&#81C4FF&lᴏ&#6FBBFF&lᴅ &r'
+      lp-group: jr-mod
+      weight: 60
+      staff: true
+      op: false
+      team: mod
+    mod:
+      level: 7
+      name: '&#6FBBFF&lᴍ&#4FA0FF&lᴏ&#2F86FF&lᴅ'
+      prefix: '&#6FBBFF&lᴍ&#4FA0FF&lᴏ&#2F86FF&lᴅ &r'
+      lp-group: mod
+      weight: 70
+      staff: true
+      op: false
+      team: mod
+    sr-mod:
+      level: 8
+      name: '&#2F86FF&ls&#2778F0&lʀ &#1F6AE2&lᴍ&#175DD3&lᴏ&#0F4FC4&lᴅ'
+      prefix: '&#2F86FF&ls&#2778F0&lʀ &#1F6AE2&lᴍ&#175DD3&lᴏ&#0F4FC4&lᴅ &r'
+      lp-group: sr-mod
+      weight: 80
+      staff: true
+      op: false
+      team: mod
+    jr-admin:
+      level: 9
+      name: '&#FFA3A3&lᴊ&#FF9A9A&lʀ &#FF9090&lᴀ&#FF8787&lᴅ&#FF7E7E&lᴍ&#FF7474&lɪ&#FF6B6B&lɴ'
+      prefix: '&#FFA3A3&lᴊ&#FF9A9A&lʀ &#FF9090&lᴀ&#FF8787&lᴅ&#FF7E7E&lᴍ&#FF7474&lɪ&#FF6B6B&lɴ
+        &r'
+      lp-group: jr-admin
+      weight: 90
+      staff: true
+      op: false
+      team: management
+    admin:
+      level: 10
+      name: '&#FF6B6B&lᴀ&#FF5C5C&lᴅ&#FF4C4C&lᴍ&#FF3D3D&lɪ&#FF2E2E&lɴ'
+      prefix: '&#FF6B6B&lᴀ&#FF5C5C&lᴅ&#FF4C4C&lᴍ&#FF3D3D&lɪ&#FF2E2E&lɴ &r'
+      lp-group: admin
+      weight: 100
+      staff: true
+      op: false
+      team: management
+    sr-admin:
+      level: 11
+      name: '&#FF2E2E&ls&#F62626&lʀ &#ED1F1F&lᴀ&#E41717&lᴅ&#DA0F0F&lᴍ&#D10808&lɪ&#C80000&lɴ'
+      prefix: '&#FF2E2E&ls&#F62626&lʀ &#ED1F1F&lᴀ&#E41717&lᴅ&#DA0F0F&lᴍ&#D10808&lɪ&#C80000&lɴ
+        &r'
+      lp-group: sr-admin
+      weight: 110
+      staff: true
+      op: false
+      team: management
+    head-admin:
+      level: 12
+      name: '&#C80000&lʜ&#C00002&lᴇ&#B80004&lᴀ&#B10006&lᴅ &#A90008&lᴀ&#A1000A&lᴅ&#9A000C&lᴍ&#92000E&lɪ&#8A0010&lɴ'
+      prefix: '&#C80000&lʜᴇᴀᴅ ᴀᴅᴍɪɴ &r'
+      lp-group: head-admin
+      weight: 120
+      staff: true
+      op: false
+      team: management
+    manager:
+      level: 13
+      name: '&#E8264A&lᴍ&#DD2245&lᴀ&#D31E40&lɴ&#C81A3C&lᴀ&#BD1737&lɢ&#B31332&lᴇ&#A80F2D&lʀ'
+      prefix: '&#E8264A&lᴍ&#DD2245&lᴀ&#D31E40&lɴ&#C81A3C&lᴀ&#BD1737&lɢ&#B31332&lᴇ&#A80F2D&lʀ
+        &r'
+      lp-group: manager
+      weight: 130
+      staff: true
+      op: true
+      team: management
+    head-manager:
+      level: 14
+      name: '&#D4163C&lʜ&#CF153A&lᴇ&#C91438&lᴀ&#C41336&lᴅ &#BE1234&lᴍ&#B91032&lᴀ&#B40F30&lɴ&#AE0E2E&lᴀ&#A90D2C&lɢ&#A30C2A&lᴇ&#9E0B28&lʀ'
+      prefix: '&#D4163C&lʜ&#CF153A&lᴇ&#C91438&lᴀ&#C41336&lᴅ &#BE1234&lᴍ&#B91032&lᴀ&#B40F30&lɴ&#AE0E2E&lᴀ&#A90D2C&lɢ&#A30C2A&lᴇ&#9E0B28&lʀ
+        &r'
+      lp-group: head-manager
+      weight: 140
+      staff: true
+      op: true
+      team: management
+    owner:
+      level: 15
+      name: '&#FFF4B8&lᴏ&#FFD966&lᴡ&#FFBF26&lɴ&#FFA500&lᴇ&#E68A00&lʀ'
+      prefix: '&#FFF4B8&lᴏ&#FFD966&lᴡ&#FFBF26&lɴ&#FFA500&lᴇ&#E68A00&lʀ &r'
+      lp-group: owner
+      weight: 150
+      staff: true
+      op: true
+      team: management
+
+  # the lowest rank that may use each part ("" = only the owner). wardenmc.staff.<node> also works.
+  access:
+    notify: jr-helper
+    menu: jr-helper
+    staffchat: jr-helper
+    staffonline: jr-helper
+    stafflist: jr-helper
+    profile: jr-helper
+    warn: jr-helper
+    check: jr-helper
+    reports: jr-helper
+    mutes: jr-helper
+    chats: admin
+    seen: jr-helper
+    mute: helper
+    unmute: helper
+    kick: helper
+    commands: admin
+    logins: helper
+    notes: helper
+    tp: sr-helper
+    vanish: sr-helper
+    alt: sr-helper
+    freeze: sr-helper
+    ban: jr-mod
+    bans: jr-mod
+    clearchat: jr-mod
+    chatlock: jr-mod
+    slowchat: jr-mod
+    invsee: admin
+    endersee: admin
+    tphere: mod
+    unban: mod
+    unwarn: mod
+    spy: mod
+    broadcast: mod
+    freeze-all: mod
+    stafflog: mod
+    warnstaff: sr-mod
+    check-ip: sr-mod
+    appeals: sr-mod
+    # management (admin and higher)
+    management: jr-admin
+    add-staff: jr-admin
+    promote: jr-admin
+    demote: jr-admin
+    invsee-edit: admin
+    # v2.7 inventory history (/winvlog) + its "give me a copy" button
+    invlog: admin
+    invlog-copy: manager
+    reset: admin
+    shards: admin
+    reports-store: jr-admin
+    reports-bug: jr-admin
+    # staff reports: only the owner / operators of the management with full rights
+    reports-staff: manager
+    cmdspy: admin
+    # /msg /r /party of other plugins (tweaks.private-commands) + /wmsg + group chats
+    privatespy: jr-helper
+    # /walert <text> (title + chat for everybody)
+    alert: jr-admin
+    settings: manager
+    setup-lp: manager
+    # ---------- v2.2 ----------
+    # access editor (/wmstaff access): "" = only the owner
+    access-edit: manager
+    staffmode: sr-helper
+    # see vanished staff (only up to your own level, vanish.levels)
+    vanish-see: jr-helper
+    # /wvanish <player>
+    vanish-others: mod
+    inspect: sr-helper
+    anticheat-alerts: helper
+    anticheat-bypass: manager
+    punish: jr-helper
+    history: helper
+    stats: jr-helper
+    stats-others: jr-admin
+    top: jr-helper
+    afk-alerts: jr-admin
+    review-alerts: jr-admin
+    notes-delete: sr-mod
+    announce: jr-admin
+    alt-bypass: manager
+
+  # staff shards (points) per action. staff-warned is taken away.
+  sounds:
+    alert: block.note_block.pling
+    mute: block.note_block.bass
+    warn: block.anvil.land
+    freeze: block.glass.break
+    msg: entity.experience_orb.pickup
+    report: block.note_block.chime
+    rank: ui.toast.challenge_complete
+    broadcast: block.note_block.bell
+    staffmode: block.beacon.activate
+    afk: block.note_block.didgeridoo
+    announce: block.note_block.bell
+  controls:
+    filler: {material: BLACK_STAINED_GLASS_PANE, name: ' '}
+    back: {material: ARROW, name: '<#9AA9AB>◀ Back'}
+    close: {material: SCULK_SHRIEKER, name: '<#E84A5F>✖ Close'}
+    previous: {material: ECHO_SHARD, name: '<#5CE1E6>◀ Previous page'}
+    next: {material: ECHO_SHARD, name: '<#5CE1E6>Next page ▶'}

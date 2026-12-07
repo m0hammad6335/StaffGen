@@ -1,0 +1,16 @@
+# Subcommand aliases travel through the same permission gate as their canonical names.
+aliases:
+  wsm: staffmode
+  invlog: invhistory
+  reports: requests
+  seen: profile
+  managment: management
+  staffonline: stafflist
+  alt: alts
+  warnstaff: staffwarn
+  unwarnstaff: unstaffwarn
+  starstaff: star
+  unstarstaff: unstar
+  staffrecord: record
+# Override the help line for an action without changing its syntax.
+command-usage: {}

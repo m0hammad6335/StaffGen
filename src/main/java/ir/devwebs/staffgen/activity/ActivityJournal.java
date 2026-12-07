@@ -21,11 +21,13 @@ final class ActivityJournal {
     private final Path directory;
     private final Clock clock;
 
+    /** Bind the journal to its storage directory and clock. */
     ActivityJournal(Path directory, Clock clock) {
         this.directory = directory;
         this.clock = clock;
     }
 
+    /** Queue the case for ordered validation and durable storage. */
     void append(String actor, String category, String details) throws IOException {
         Files.createDirectories(directory);
         String line =
@@ -39,7 +41,14 @@ final class ActivityJournal {
                 StandardOpenOption.APPEND);
     }
 
+    /** Read the most recent visible entries without retaining the whole log. */
     List<String> tail(LocalDate day, Predicate<String> visibleCategory, int limit)
+            throws IOException {
+        return tail(day, visibleCategory, null, limit);
+    }
+
+    /** Read a bounded set of entries belonging to one actor and journal category. */
+    List<String> tail(LocalDate day, Predicate<String> visibleCategory, String actor, int limit)
             throws IOException {
         Deque<String> result = new ArrayDeque<>();
         Path path = file(day);
@@ -47,7 +56,9 @@ final class ActivityJournal {
             try (BufferedReader reader = Files.newBufferedReader(path)) {
                 for (String line; (line = reader.readLine()) != null; ) {
                     String[] fields = line.split("\t", 4);
-                    if (fields.length == 4 && visibleCategory.test(fields[2])) {
+                    if (fields.length == 4
+                            && visibleCategory.test(fields[2])
+                            && (actor == null || actor.equals(fields[1]))) {
                         if (result.size() == limit) result.removeFirst();
                         result.addLast(String.join("  ", fields));
                     }
@@ -57,6 +68,7 @@ final class ActivityJournal {
         return new ArrayList<>(result);
     }
 
+    /** Delete expired files owned by the feature within its retention window. */
     int prune(int retentionDays) throws IOException {
         int removed = 0;
         if (!Files.isDirectory(directory)) return removed;
@@ -76,10 +88,12 @@ final class ActivityJournal {
         return removed;
     }
 
+    /** Resolve the data file for the supplied case or player UUID. */
     private Path file(LocalDate day) {
         return directory.resolve(day + ".log");
     }
 
+    /** Remove characters that could split or corrupt journal records. */
     private static String clean(String value) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < value.length() && text.length() < 512; i++) {

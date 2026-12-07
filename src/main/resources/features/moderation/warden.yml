@@ -1,0 +1,134 @@
+# Original presets and timing policy. Set enabled false to use legacy StaffGen presets.
+warden-policy:
+  enabled: true
+  presets:
+    ban:
+      staff-insult:
+        time: 12h
+        icon: PAPER
+        name: Staff Insult
+      cheat:
+        time: 1d
+        icon: IRON_SWORD
+        name: Cheating
+      staff-family:
+        time: 2d
+        icon: BOOK
+        name: Family Insult to Staff
+      bug-1:
+        time: 3d
+        icon: COMMAND_BLOCK
+        name: Bug Abuse [1]
+      management:
+        time: 5d
+        icon: GOLDEN_HELMET
+        name: Management Insult
+      bug-2:
+        time: 7d
+        icon: COMMAND_BLOCK
+        name: Bug Abuse [2]
+      bug-3:
+        time: 30d
+        icon: COMMAND_BLOCK
+        name: Bug Abuse [3]
+      perm:
+        time: perm
+        icon: BARRIER
+        name: '{reason}'
+        ask-reason: true
+      # v2.2: a frozen player that leaves (freeze.quit-preset). double: false = always 1d
+      frozen-quit:
+        time: 1d
+        icon: PACKED_ICE
+        name: Refusing to cooperate (left while frozen)
+        double: false
+      # v2.2: alt of a banned player (alts.on-banned-alt: ban). rank = the lowest rank that may give it
+      alt:
+        time: perm
+        icon: PLAYER_HEAD
+        name: Ban evasion (alt account)
+        rank: jr-admin
+      # steps: [..] = the time for the 1st, 2nd, 3rd ... time (the last one stays)
+      # cheat-steps:  { steps: [1d, 7d, 30d, perm], icon: DIAMOND_SWORD, name: "Cheating (steps)" }
+      # v2.6: used by warn-actions (last, so a time like 1d still finds the normal preset first)
+      warns:
+        time: 1d
+        icon: PAPER
+        name: Too many warnings
+    mute:
+      spam:
+        time: 1h
+        icon: PAPER
+        name: Spam
+      insult:
+        time: 6h
+        icon: BOOK
+        name: Insulting (reported)
+        staff-note: only when it was reported
+      family:
+        time: 1d
+        icon: WRITABLE_BOOK
+        name: Family Insult
+      ads-1:
+        time: 3d
+        icon: OAK_SIGN
+        name: Advertising [1]
+        staff-note: names another server
+      ads-2:
+        time: 7d
+        icon: OAK_SIGN
+        name: Advertising [2]
+        staff-note: praises another server / takes players there
+      ads-3:
+        time: perm
+        icon: BARRIER
+        name: Advertising [3]
+        staff-note: advertises his own server to take players
+      warns:
+        time: 1h
+        icon: PAPER
+        name: Too many warnings
+    warn:
+      spam:
+        time: 30d
+        icon: PAPER
+        name: Spam
+      caps:
+        time: 30d
+        icon: PAPER
+        name: Caps
+      insult:
+        time: 30d
+        icon: BOOK
+        name: Insulting
+      language:
+        time: 30d
+        icon: BOOK
+        name: Bad Language
+      toxic:
+        time: 30d
+        icon: SPIDER_EYE
+        name: Toxic Behaviour
+      custom:
+        time: 30d
+        icon: WRITABLE_BOOK
+        name: '{reason}'
+        ask-reason: true
+    kick:
+      afk:
+        icon: CLOCK
+        name: AFK
+      rules:
+        icon: BOOK
+        name: Breaking the rules
+      custom:
+        icon: WRITABLE_BOOK
+        name: '{reason}'
+        ask-reason: true
+
+  # console commands when a player reaches this many ACTIVE warns ({player})
+  double-on-repeat: true
+  max-time: 365d
+  # Map a WardenMc preset minimum rank to an actual StaffGen role level.
+  minimum-preset-levels:
+    jr-admin: 100

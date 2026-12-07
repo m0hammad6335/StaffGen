@@ -12,8 +12,10 @@ import org.bukkit.plugin.Plugin;
  * changing moderation rules.
  */
 public final class ServerPresentation {
+    /** Prevent instantiation of the Bukkit presentation helpers. */
     private ServerPresentation() {}
 
+    /** Convert one validated hexadecimal color to server text formatting. */
     public static String color(String hex) {
         if (hex == null || !hex.matches("#[0-9a-fA-F]{6}")) {
             throw new IllegalArgumentException("Expected a color in #RRGGBB format.");
@@ -30,10 +32,12 @@ public final class ServerPresentation {
         return material != null && material.isItem() && !material.isAir() ? material : null;
     }
 
+    /** Apply this plugin's visibility restriction for a specific viewer. */
     public static void hide(Plugin owner, Player viewer, Player target) {
         viewer.hidePlayer(owner, target);
     }
 
+    /** Remove the visibility restriction registered by this plugin. */
     public static void show(Plugin owner, Player viewer, Player target) {
         // Remove only this plugin's visibility restriction.
         viewer.showPlayer(owner, target);

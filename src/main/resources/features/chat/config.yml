@@ -1,0 +1,5 @@
+# Layout preserves the WardenMc small-cap labels. Colors follow theme.* in config.yml.
+chat-layout:
+  staff: '<{accent}><bold>sᴄ</bold> <#4B5D5F>┃ <{accent}>{player}<#4B5D5F>: <#FFFFFF>{message}'
+  sent: '<#4B5D5F>[<{accent}>ᴍᴇ <#4B5D5F>» <{accent}>{to}<#4B5D5F>] <#FFFFFF>{message}'
+  received: '<#4B5D5F>[<{accent}>{from} <#4B5D5F>» <{accent}>ᴍᴇ<#4B5D5F>] <#FFFFFF>{message}'

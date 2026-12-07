@@ -1,7 +1,20 @@
 package ir.devwebs.staffgen;
 
 import ir.devwebs.staffgen.activity.ActivityMonitor;
-import ir.devwebs.staffgen.compat.ServerPresentation;
+import ir.devwebs.staffgen.command.CommandInput;
+import ir.devwebs.staffgen.config.StaffSettings;
+import ir.devwebs.staffgen.feature.chat.StaffChat;
+import ir.devwebs.staffgen.feature.invhistory.OfflineInventories;
+import ir.devwebs.staffgen.feature.moderation.Moderation;
+import ir.devwebs.staffgen.feature.moderation.PresetPolicy;
+import ir.devwebs.staffgen.feature.team.TeamExtras;
+import ir.devwebs.staffgen.feature.tools.StaffMode;
+import ir.devwebs.staffgen.feature.tools.StaffTools;
+import ir.devwebs.staffgen.gui.StaffMenu;
+import ir.devwebs.staffgen.gui.WardenMenus;
+import ir.devwebs.staffgen.integration.StaffPlaceholders;
+import ir.devwebs.staffgen.storage.CaseBook;
+import ir.devwebs.staffgen.util.TextStyle;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -14,7 +27,6 @@ import org.bukkit.event.player.*;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -23,8 +35,12 @@ import java.util.stream.Stream;
  */
 public final class StaffGen extends JavaPlugin implements Listener {
     private static final String[] HELP = {
+        "invhistory <player> [YYYY-MM-DD] [page]",
         "help [command]",
         "menu",
+        "check <player>",
+        "management [page]",
+        "staffmode",
         "version",
         "reload",
         "doctor",
@@ -43,7 +59,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
         "note <player> <text>",
         "notes <player> [page]",
         "delnote <case-id> <reason>",
-        "report <player> <reason>",
+        "report [player reason]",
         "appeal <message>",
         "helpop <message>",
         "requests [page]",
@@ -57,7 +73,11 @@ public final class StaffGen extends JavaPlugin implements Listener {
         "promote <player>",
         "demote <player>",
         "profile [player]",
-        "stafflist",
+        "stafflist [page]",
+        "rankpicker <player>",
+        "logmenu",
+        "access [page]",
+        "settings",
         "stats [player]",
         "top",
         "announce <message>",
@@ -67,8 +87,8 @@ public final class StaffGen extends JavaPlugin implements Listener {
         "tp <player>",
         "tphere <player>",
         "rtp",
-        "freeze <player> <reason>",
-        "unfreeze <player> <reason>",
+        "freeze <player> [reason]",
+        "unfreeze <player> [reason]",
         "invsee <player>",
         "endersee <player>",
         "inspect <player>",
@@ -93,23 +113,26 @@ public final class StaffGen extends JavaPlugin implements Listener {
             java.util.regex.Pattern.compile("\\{([a-zA-Z0-9_-]+)\\}");
     private final Map<UUID, String> lastNames = new HashMap<>();
     private final Map<String, UUID> players = new HashMap<>();
-    private volatile Settings settings;
+    private volatile StaffSettings settings;
     private CaseBook book;
     private StaffChat chat;
     private Moderation moderation;
     private StaffTools tools;
+    private StaffMode staffMode;
     private TeamExtras team;
     private ActivityMonitor activity;
     private OfflineInventories offline;
+    private WardenMenus wardenMenus;
     private Runnable removeExpansion = () -> {};
 
+    /** Load configuration, open storage and register feature listeners. */
     @Override
     public void onEnable() {
         try {
             saveDefaultConfig();
             install("messages.yml");
             install("messages-team.yml");
-            settings = readSettings();
+            settings = StaffSettings.read(this, null);
             book = CaseBook.open(getDataFolder().toPath(), settings.config());
             for (String command : HELP) usage.put(command.split(" ")[0], "/sg " + command);
             for (OfflinePlayer player : Bukkit.getOfflinePlayers()) {
@@ -121,10 +144,21 @@ public final class StaffGen extends JavaPlugin implements Listener {
                 removeExpansion = StaffPlaceholders.install(this, book);
             chat = new StaffChat(this);
             moderation = new Moderation(this, book);
+            wardenMenus = new WardenMenus(this);
             tools = new StaffTools(this, book);
+            staffMode = new StaffMode(this, tools);
             team = new TeamExtras(this, book);
             for (Listener listener :
-                    List.of(this, activity, offline, chat, tools, team, new StaffMenu.Events()))
+                    List.of(
+                            this,
+                            activity,
+                            offline,
+                            chat,
+                            tools,
+                            team,
+                            staffMode,
+                            wardenMenus.promptListener(),
+                            new StaffMenu.Events()))
                 Bukkit.getPluginManager().registerEvents(listener, this);
         } catch (Exception failure) {
             getLogger()
@@ -137,6 +171,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
         }
     }
 
+    /** Install the bundled resource or optional integration once. */
     private void install(String name) throws IOException {
         try (InputStream bundled = getResource(name)) {
             if (bundled != null && !new File(getDataFolder(), name).exists())
@@ -144,11 +179,13 @@ public final class StaffGen extends JavaPlugin implements Listener {
         }
     }
 
+    /** Stop feature workers and close storage in shutdown order. */
     @Override
     public void onDisable() {
         try {
             removeExpansion.run();
             if (offline != null) offline.close();
+            if (staffMode != null) staffMode.close();
             if (tools != null) tools.close();
             if (team != null) team.close();
         } finally {
@@ -160,87 +197,56 @@ public final class StaffGen extends JavaPlugin implements Listener {
         }
     }
 
-    private record Settings(YamlConfiguration config, Map<String, String> messages, String title) {}
-
-    private Settings readSettings() throws Exception {
-        YamlConfiguration config = new YamlConfiguration();
-        config.load(new File(getDataFolder(), "config.yml"));
-        try (var in =
-                new InputStreamReader(
-                        Objects.requireNonNull(getResource("config.yml")),
-                        StandardCharsets.UTF_8)) {
-            config.setDefaults(YamlConfiguration.loadConfiguration(in));
-        }
-        StorageSettings.validate(config);
-        if (settings != null && !StorageSettings.same(settings.config(), config))
-            throw new IllegalArgumentException("restart-storage");
-        ConfigurationSection roles = config.getConfigurationSection("roles");
-        if (roles == null
-                || !config.isConfigurationSection("menu")
-                || !config.isInt("page-size")
-                || config.getInt("page-size") < 1
-                || config.getInt("page-size") > 100
-                || !config.isInt("request-cooldown-seconds")
-                || config.getInt("request-cooldown-seconds") < 0
-                || !Set.of("silent", "public")
-                        .contains(config.getString("punishments.default-mode", "silent")))
-            throw new IllegalArgumentException("invalid-config");
-        Set<Integer> levels = new HashSet<>();
-        for (String role : roles.getKeys(false)) {
-            int level = roles.getInt(role + ".level", 0);
-            if (role.equals("none")
-                    || !role.matches("[a-z0-9_-]+")
-                    || level < 1
-                    || !levels.add(level)
-                    || !roles.isList(role + ".actions"))
-                throw new IllegalArgumentException("invalid-role");
-        }
-        for (String kind : List.of("ban", "mute")) {
-            var presets = config.getConfigurationSection("presets." + kind);
-            if (presets != null)
-                for (String name : presets.getKeys(false)) {
-                    CommandInput.duration(presets.getString(name + ".duration", "perm"));
-                    for (String step : presets.getStringList(name + ".repeat-durations"))
-                        CommandInput.duration(step);
-                    String reason = presets.getString(name + ".reason", "");
-                    if (!name.matches("[a-zA-Z0-9_-]+")
-                            || reason.isBlank()
-                            || reason.length() > 2048)
-                        throw new IllegalArgumentException("invalid-preset");
-                }
-        }
-        Map<String, String> messages = new HashMap<>();
-        for (String name : List.of("messages.yml", "messages-team.yml")) {
-            File file = new File(getDataFolder(), name);
-            if (!file.isFile()) continue;
-            YamlConfiguration translations = new YamlConfiguration();
-            translations.load(file);
-            for (String key : translations.getKeys(true))
-                if (translations.isString(key)) messages.put(key, translations.getString(key));
-        }
-        // Older deployments customized these basic strings in config.yml.
-        ConfigurationSection overrides = config.getConfigurationSection("messages");
-        if (overrides != null)
-            for (String key : overrides.getKeys(false))
-                if (overrides.isString(key)) messages.put(key, overrides.getString(key));
-        String title =
-                ServerPresentation.color(config.getString("theme.staff"))
-                        + "Staff"
-                        + ServerPresentation.color(config.getString("theme.gen"))
-                        + "Gen "
-                        + ServerPresentation.color(config.getString("theme.accent"))
-                        + "» §r";
-        return new Settings(config, Map.copyOf(messages), title);
-    }
-
+    /** Route Bukkit commands through the shared action and permission checks. */
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        if (command.getName().equals("invhistory")) {
+            String[] forwarded = new String[args.length + 1];
+            forwarded[0] = "invhistory";
+            System.arraycopy(args, 0, forwarded, 1, args.length);
+            args = forwarded;
+        }
+        execute(sender, args);
+        return true;
+    }
+
+    /** Run a canonical StaffGen action through the same gate used by Bukkit commands. */
+    public void execute(CommandSender sender, String... args) {
+        String action = actionName(args.length == 0 ? "help" : args[0]);
         CommandInput input = new CommandInput(sender, action, args);
         try {
             if (!usage.containsKey(action)) throw new IllegalArgumentException("unknown-command");
             if (!allowed(sender, action)) throw new IllegalArgumentException("denied");
-            if (ActivityMonitor.COMMANDS.contains(action)) activity.execute(sender, action, args);
+            if (action.equals("invhistory")) offline.history(input);
+            else if (action.equals("report") && args.length == 1)
+                wardenMenus.newReport(input.player());
+            else if (sender instanceof Player p
+                    && config().getBoolean("warden-layout", true)
+                    && Set.of("bans", "mutes", "requests").contains(action)) {
+                if (action.equals("requests")) wardenMenus.reports(p, input.page(1));
+                else wardenMenus.active(p, action, input.page(1));
+            } else if (sender instanceof Player p
+                    && config().getBoolean("warden-layout", true)
+                    && action.equals("history")
+                    && args.length <= 3
+                    && (args.length < 3
+                            || Set.of("ban", "mute", "warn", "kick").contains(args[2]))) {
+                wardenMenus.history(
+                        p,
+                        target(p, input.word(1)),
+                        args.length < 3 ? "ban" : args[2],
+                        1,
+                        () -> wardenMenus.main(p));
+            } else if (sender instanceof Player p
+                    && config().getBoolean("warden-layout", true)
+                    && action.equals("profile")) {
+                wardenMenus.profile(p, args.length > 1 ? target(p, input.word(1)) : p);
+            } else if (sender instanceof Player p
+                    && config().getBoolean("warden-layout", true)
+                    && action.equals("stafflist")) {
+                wardenMenus.staffList(p, input.page(1));
+            } else if (ActivityMonitor.COMMANDS.contains(action))
+                activity.execute(sender, action, args);
             else if (StaffChat.COMMANDS.contains(action)) chat.execute(input);
             else if (StaffTools.COMMANDS.contains(action)) tools.execute(input);
             else if (Set.of("group", "profile", "stats", "top", "announce", "pin").contains(action))
@@ -258,13 +264,26 @@ public final class StaffGen extends JavaPlugin implements Listener {
                                                             .filter(key -> allowed(sender, key))
                                                             .toList()));
                         else {
-                            String sub = input.word(1).toLowerCase(Locale.ROOT);
+                            String sub = actionName(input.word(1));
                             if (!usage.containsKey(sub) || !allowed(sender, sub))
                                 throw new IllegalArgumentException("unknown-command");
-                            tell(sender, usage.get(sub));
+                            tell(sender, commandUsage(sub));
                         }
                     }
-                    case "menu" -> StaffMenu.open(input.player(), this);
+                    case "menu" -> {
+                        if (config().getBoolean("warden-layout", true))
+                            wardenMenus.main(input.player());
+                        else StaffMenu.open(input.player(), this);
+                    }
+                    case "check" ->
+                            wardenMenus.check(input.player(), target(sender, input.word(1)));
+                    case "management" -> wardenMenus.management(input.player(), input.page(1));
+                    case "rankpicker" ->
+                            wardenMenus.ranks(input.player(), target(sender, input.word(1)));
+                    case "logmenu" -> wardenMenus.logCategories(input.player());
+                    case "access" -> wardenMenus.access(input.player(), input.page(1));
+                    case "settings" -> wardenMenus.settings(input.player());
+                    case "staffmode" -> staffMode.toggle(input.player());
                     case "version", "doctor" ->
                             tell(
                                     sender,
@@ -278,10 +297,12 @@ public final class StaffGen extends JavaPlugin implements Listener {
                                             Bukkit.getBukkitVersion()));
                     case "reload" -> {
                         try {
-                            Settings replacement = readSettings();
-                            offline.reload();
-                            activity.reload();
+                            StaffSettings replacement = StaffSettings.read(this, settings);
+                            Runnable inventorySettings = offline.prepareReload();
+                            Runnable activitySettings = activity.prepareReload();
                             settings = replacement;
+                            inventorySettings.run();
+                            activitySettings.run();
                             tell(sender, tr("reloaded"));
                         } catch (Exception ex) {
                             tell(sender, tr("invalid-config"));
@@ -290,20 +311,33 @@ public final class StaffGen extends JavaPlugin implements Listener {
                     default -> moderation.execute(input);
                 }
         } catch (IllegalArgumentException ex) {
-            if ("usage".equals(ex.getMessage())) tell(sender, usage.get(action));
+            if ("usage".equals(ex.getMessage())) tell(sender, commandUsage(action));
             else tell(sender, tr(Objects.requireNonNullElse(ex.getMessage(), "invalid-input")));
         }
-        return true;
     }
 
+    /** Offer visible players and permitted actions for the current arguments. */
     @Override
     public List<String> onTabComplete(
             CommandSender s, Command command, String label, String[] args) {
-        if (args.length == 0) return List.of();
-        String action = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 0 && !command.getName().equals("invhistory")) return List.of();
+        if (command.getName().equals("invhistory")) {
+            String[] forwarded = new String[args.length + 1];
+            forwarded[0] = "invhistory";
+            System.arraycopy(args, 0, forwarded, 1, args.length);
+            args = forwarded;
+        }
+        String action = actionName(args[0]);
         Stream<String> values = Stream.empty();
         if (args.length == 1 || args.length == 2 && action.equals("help"))
-            values = usage.keySet().stream().filter(key -> allowed(s, key));
+            values =
+                    Stream.concat(
+                                    usage.keySet().stream(),
+                                    config().getKeys(true).stream()
+                                            .filter(key -> key.startsWith("aliases."))
+                                            .map(key -> key.substring("aliases.".length())))
+                            .distinct()
+                            .filter(key -> allowed(s, actionName(key)));
         else if (allowed(s, action)) {
             if (args.length == 2
                     && usage.getOrDefault(action, "")
@@ -315,7 +349,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
             else if (args.length == 3 && action.equals("setrank"))
                 values = Stream.concat(Stream.of("none"), roles().getKeys(false).stream());
             else if (args.length == 3 && Set.of("ban", "mute").contains(action)) {
-                var presets = config().getConfigurationSection("presets." + action);
+                var presets = new PresetPolicy(this).list(action);
                 values =
                         Stream.concat(
                                 Stream.of("1h", "1d", "perm"),
@@ -331,12 +365,22 @@ public final class StaffGen extends JavaPlugin implements Listener {
                 .toList();
     }
 
-    String tr(String key, String... pairs) {
-        String template = settings.messages().getOrDefault(key, key);
+    /** Render a localized message with plain-text placeholder values. */
+    public String tr(String key, String... pairs) {
+        return format(settings.messages().getOrDefault(key, key), pairs);
+    }
+
+    /** Render configurable text while treating substituted values as plain text. */
+    public String format(String template, String... pairs) {
+        template =
+                TextStyle.format(
+                        template.replace(
+                                "{accent}", config().getString("theme.accent", "#800020")));
         // Expand the template once so user-provided reasons cannot introduce placeholders.
 
         Map<String, String> values = new HashMap<>();
-        for (int i = 0; i + 1 < pairs.length; i += 2) values.put(pairs[i], pairs[i + 1]);
+        for (int i = 0; i + 1 < pairs.length; i += 2)
+            values.put(pairs[i], TextStyle.plain(pairs[i + 1]));
         return PLACEHOLDERS
                 .matcher(template)
                 .replaceAll(
@@ -345,52 +389,135 @@ public final class StaffGen extends JavaPlugin implements Listener {
                                         values.getOrDefault(match.group(1), match.group())));
     }
 
-    void tell(CommandSender s, String text) {
+    /** Send a message with the configured StaffGen prefix. */
+    public void tell(CommandSender s, String text) {
         s.sendMessage(title() + text);
     }
 
-    String title() {
+    /** Return the styled StaffGen prefix. */
+    public String title() {
         return settings.title();
     }
 
-    YamlConfiguration config() {
+    /** Return the currently published settings snapshot. */
+    public YamlConfiguration config() {
         return settings.config();
     }
 
-    ConfigurationSection roles() {
+    /** Expose role definitions used by permissions and rank checks. */
+    public ConfigurationSection roles() {
         return config().getConfigurationSection("roles");
     }
 
-    ConfigurationSection menuItems() {
+    /** Expose the configured GUI buttons indexed by action. */
+    public ConfigurationSection menuItems() {
         return config().getConfigurationSection("menu");
     }
 
-    void inspectOffline(Player viewer, OfflinePlayer target, boolean ender) {
+    /** Delegate last-logout inspection to the snapshot feature. */
+    public void inspectOffline(Player viewer, OfflinePlayer target, boolean ender) {
         offline.inspect(viewer, target, ender);
     }
 
-    boolean muted(Player p) {
+    /** Read the player's active mute without touching persistent storage. */
+    public boolean muted(Player p) {
         return book.active(p.getUniqueId(), "mute").isPresent();
     }
 
-    void audit(CommandSender s, String action, UUID target) {
+    /** Check whether normal chat from this frozen player must be delivered privately. */
+    public boolean privateFreezeChat(Player player) {
+        return config().getBoolean("warden-tools.freeze.chat-to-staff", true)
+                && book.active(player.getUniqueId(), "freeze").isPresent();
+    }
+
+    /** Record who performed an administrative action and on which target. */
+    public void audit(CommandSender s, String action, UUID target) {
         activity.audit(s, action, target);
     }
 
-    void privateMessage(Player from, Player to, String text) {
+    /** Handle an authorized private message for optional monitoring. */
+    public void privateMessage(Player from, Player to, String text) {
         activity.privateMessage(from, to, text);
     }
 
-    String role(UUID id) {
+    /** Find the latest persisted rank assignment. */
+    public String role(UUID id) {
         return book.latest(id, "rank").map(CaseBook.Entry::reason).orElse("none");
     }
 
+    /** Provide configured, trusted rank markup for chat and GUI titles. */
+    public String rankLabel(CommandSender sender) {
+        if (!(sender instanceof Player player))
+            return config().getString("warden-chat.console", "CONSOLE");
+        String role =
+                roles().getKeys(false).stream()
+                        .filter(name -> memberOf(sender, name, role(player.getUniqueId())))
+                        .max(Comparator.comparingInt(name -> roles().getInt(name + ".level")))
+                        .orElse("none");
+        return roleLabel(role);
+    }
+
+    /** Render the same configured label for both online and stored staff members. */
+    public String roleLabel(String role) {
+        if (role.equals("owner")) return config().getString("warden-chat.owner", "Owner");
+        if (role.equals("none")) return config().getString("warden-chat.member", "Member");
+        return config().getString(
+                        "warden-chat.roles." + role,
+                        config().getString("warden-gui.ranks." + role + ".name", role));
+    }
+
+    /** Expose the activity reader used by player check and staff panels. */
+    public ActivityMonitor activity() {
+        return activity;
+    }
+
+    /** Provide case queries to presentation components. */
+    public CaseBook cases() {
+        return book;
+    }
+
+    /** Return the original menus backed by the shared command gate. */
+    public WardenMenus wardenMenus() {
+        return wardenMenus;
+    }
+
+    /** Submit a confirmed report through the shared cooldown and case writer. */
+    public void submitReport(
+            Player reporter, UUID subject, String category, String type, String reason) {
+        moderation.submitReport(reporter, subject, category, type, reason);
+    }
+
+    /** Open the frozen-player screen after the case is committed. */
+    public void showFreeze(Player target) {
+        tools.showFreeze(target);
+    }
+
+    /** Remove the freeze notification after a committed reversal. */
+    public void clearFreeze(Player target) {
+        tools.clearFreeze(target);
+    }
+
+    /** Check the stored assignment or an explicitly granted role permission. */
     private boolean memberOf(CommandSender s, String role, String assigned) {
         String node = "staffgen.role." + role;
         return role.equals(assigned) || s.isPermissionSet(node) && s.hasPermission(node);
     }
 
-    boolean allowed(CommandSender s, String action) {
+    /** Format the configured help line for the underlying action. */
+    private String commandUsage(String action) {
+        return format(
+                config().getString("command-usage." + action, usage.getOrDefault(action, "")));
+    }
+
+    /** Resolve configured subcommand names before checking permissions or restrictions. */
+    public String actionName(String typed) {
+        String key = typed.toLowerCase(Locale.ROOT);
+        if (usage.containsKey(key)) return key;
+        return config().getString("aliases." + key, key);
+    }
+
+    /** Apply disabled actions, explicit permission overrides and role grants in order. */
+    public boolean allowed(CommandSender s, String action) {
         if (config().getStringList("disabled-actions").contains(action)) return false;
         if (s instanceof ConsoleCommandSender) return true;
         String node = "staffgen." + action;
@@ -404,7 +531,8 @@ public final class StaffGen extends JavaPlugin implements Listener {
         return Bukkit.getPluginManager().getPermission(node) != null && s.hasPermission(node);
     }
 
-    int rank(CommandSender s) {
+    /** Return the highest matching staff rank level for this sender. */
+    public int rank(CommandSender s) {
         if (s instanceof ConsoleCommandSender) return Integer.MAX_VALUE;
         String assigned = s instanceof Player p ? role(p.getUniqueId()) : "none";
         return roles().getKeys(false).stream()
@@ -414,7 +542,16 @@ public final class StaffGen extends JavaPlugin implements Listener {
                 .orElse(0);
     }
 
-    OfflinePlayer target(CommandSender s, String name) {
+    /** Keep saved rank protection active even when the target has logged out. */
+    public int targetRank(OfflinePlayer target) {
+        Player online = target.getPlayer();
+        return online == null
+                ? roles().getInt(role(target.getUniqueId()) + ".level")
+                : rank(online);
+    }
+
+    /** Resolve a known player name without exposing vanished online players. */
+    public OfflinePlayer target(CommandSender s, String name) {
         Player online = Bukkit.getPlayerExact(name);
         if (online != null && (!(s instanceof Player viewer) || viewer.canSee(online)))
             return online;
@@ -427,7 +564,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
      * Offline integrations cannot guarantee a current external rank. Console can review offline
      * sanctions.
      */
-    void protect(CommandSender sender, OfflinePlayer target) {
+    public void protect(CommandSender sender, OfflinePlayer target) {
         if (sender instanceof ConsoleCommandSender) return;
         Player player = target.getPlayer();
         if (player == null) throw new IllegalArgumentException("offline-protected");
@@ -435,7 +572,8 @@ public final class StaffGen extends JavaPlugin implements Listener {
             throw new IllegalArgumentException("protected");
     }
 
-    void save(
+    /** Store the case and run its side effects after persistence succeeds. */
+    public void save(
             CommandSender s,
             String kind,
             UUID target,
@@ -443,6 +581,19 @@ public final class StaffGen extends JavaPlugin implements Listener {
             long expires,
             UUID parent,
             Runnable success) {
+        save(s, kind, target, reason, expires, parent, success, () -> {});
+    }
+
+    /** Dispatch a committed case or report a failed write on the server thread. */
+    public void save(
+            CommandSender s,
+            String kind,
+            UUID target,
+            String reason,
+            long expires,
+            UUID parent,
+            Runnable success,
+            Runnable onFailure) {
         var e =
                 new CaseBook.Entry(
                         UUID.randomUUID(),
@@ -462,6 +613,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
                                             this,
                                             () -> {
                                                 if (failure != null) {
+                                                    onFailure.run();
                                                     tell(s, tr("error"));
                                                     getLogger()
                                                             .warning(
@@ -488,12 +640,14 @@ public final class StaffGen extends JavaPlugin implements Listener {
         players.put(normalized, id);
     }
 
+    /** Restore event-specific player state when this session starts. */
     @EventHandler
     public void join(PlayerJoinEvent event) {
         Player p = event.getPlayer();
         remember(p);
     }
 
+    /** Reject a login while the player has an active ban. */
     @EventHandler
     public void login(AsyncPlayerPreLoginEvent event) {
         book.active(event.getUniqueId(), "ban")
@@ -504,4 +658,3 @@ public final class StaffGen extends JavaPlugin implements Listener {
                                         entry.reason()));
     }
 }
-

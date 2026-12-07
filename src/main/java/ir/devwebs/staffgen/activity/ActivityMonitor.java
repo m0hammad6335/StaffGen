@@ -93,6 +93,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
     private final BukkitTask maintenance;
     private volatile Options options;
 
+    /** Load activity options and schedule retention checks. */
     public ActivityMonitor(JavaPlugin plugin, BiPredicate<CommandSender, String> allowed) {
         this.plugin = plugin;
         this.allowed = allowed;
@@ -101,7 +102,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                         plugin.getDataFolder().toPath().resolve("activity"), Clock.systemUTC());
         File config = new File(plugin.getDataFolder(), "activity.yml");
         if (!config.exists()) plugin.saveResource("activity.yml", false);
-        reload();
+        prepareReload().run();
         maintenance =
                 Bukkit.getScheduler()
                         .runTaskTimer(
@@ -124,7 +125,8 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                                 20L * 3600);
     }
 
-    public void reload() {
+    /** Read and validate activity settings before preparing their application. */
+    public Runnable prepareReload() {
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(new File(plugin.getDataFolder(), "activity.yml"));
@@ -150,7 +152,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         Set<String> hidden = new HashSet<>(PRIVATE_ROOTS);
         for (String label : yaml.getStringList("hidden-commands"))
             hidden.add(label.toLowerCase(Locale.ROOT));
-        options =
+        Options replacement =
                 new Options(
                         days,
                         yaml.getBoolean(flags[0]),
@@ -161,16 +163,21 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                         yaml.getBoolean(flags[5]),
                         yaml.getBoolean(flags[6]),
                         Set.copyOf(hidden));
-        if (!options.spy()) socialObservers.clear();
-        if (!options.cmdspy()) commandObservers.clear();
-        if (!options.combat()) samples.clear();
+        return () -> {
+            options = replacement;
+            if (!replacement.spy()) socialObservers.clear();
+            if (!replacement.cmdspy()) commandObservers.clear();
+            if (!replacement.combat()) samples.clear();
+        };
     }
 
+    /** Record who performed an administrative action and on which target. */
     public void audit(CommandSender actor, String action, UUID target) {
         String id = actor instanceof Player p ? p.getUniqueId().toString() : actor.getName();
         write(id, "audit", action + (target == null ? "" : " " + target));
     }
 
+    /** Handle an authorized private message for optional monitoring. */
     public void privateMessage(Player from, Player to, String text) {
         if (options.spy())
             observe(
@@ -181,6 +188,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                     "[StaffGen PM] " + from.getName() + " → " + to.getName() + ": " + text);
     }
 
+    /** Dispatch audit logs, observer toggles and combat sampling commands. */
     public void execute(CommandSender sender, String action, String[] args) {
         if (!allowed.test(sender, action)) throw new IllegalArgumentException("Permission denied.");
         switch (action) {
@@ -203,12 +211,14 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                     throw new IllegalArgumentException("Specify a visible online player.");
                 audit(sender, action, target.getUniqueId());
                 if (action.equals("alts")) sharedAddress(sender, target);
+                /** Schedule a short observation window for the requested player. */
                 else sample(sender, action, target);
             }
             default -> throw new IllegalArgumentException("Unknown observation command.");
         }
     }
 
+    /** Read the stored data needed to reconstruct the requested record. */
     private void read(CommandSender sender, String[] args) {
         LocalDate day;
         try {
@@ -245,6 +255,48 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         if (!queued) throw new IllegalArgumentException("Journal busy. Try again.");
     }
 
+    /** Retrieve a single actor's log from the same privacy-controlled journal. */
+    public void playerLog(Player viewer, org.bukkit.OfflinePlayer target, String category) {
+        playerLog(viewer, target, category, LocalDate.now(Clock.systemUTC()));
+    }
+
+    /** Load one day's records and recheck viewer permissions after asynchronous disk I/O. */
+    public void playerLog(
+            Player viewer, org.bukkit.OfflinePlayer target, String category, LocalDate day) {
+        if (!allowed.test(viewer, "logs")) throw new IllegalArgumentException("denied");
+        String kind =
+                switch (category) {
+                    case "chats" -> "chat";
+                    case "commands" -> "command";
+                    case "logins" -> "login";
+                    default -> "audit";
+                };
+        audit(viewer, "logs " + kind + " " + day, target.getUniqueId());
+        if (!disk(
+                () -> {
+                    var lines =
+                            journal.tail(day, kind::equals, target.getUniqueId().toString(), 45);
+                    if (plugin.isEnabled())
+                        Bukkit.getScheduler()
+                                .runTask(
+                                        plugin,
+                                        () -> {
+                                            Player online = target.getPlayer();
+                                            if (viewer.isOnline()
+                                                    && allowed.test(viewer, "logs")
+                                                    && (online == null || viewer.canSee(online))
+                                                    && plugin
+                                                            instanceof
+                                                            ir.devwebs.staffgen.StaffGen staff)
+                                                staff.wardenMenus()
+                                                        .logView(
+                                                                viewer, target, category, day,
+                                                                lines);
+                                        });
+                })) throw new IllegalArgumentException("Journal busy. Try again.");
+    }
+
+    /** Find visible online accounts sharing the target's address. */
     private static void sharedAddress(CommandSender sender, Player target) {
         InetSocketAddress address = target.getAddress();
         if (address == null) throw new IllegalArgumentException("No address available.");
@@ -263,6 +315,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                         : "Shared connection: " + String.join(", ", names));
     }
 
+    /** Schedule a short observation window for the requested player. */
     private void sample(CommandSender sender, String action, Player target) {
         UUID id = target.getUniqueId();
         Sample sample = new Sample();
@@ -296,12 +349,14 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                         100L);
     }
 
+    /** Count the observed player's left-click samples. */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void swing(PlayerAnimationEvent event) {
         Sample sample = samples.get(event.getPlayer().getUniqueId());
         if (sample != null) sample.swings++;
     }
 
+    /** Record a combat sample only when a permitted observer requested one. */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void hit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player)) return;
@@ -315,6 +370,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         }
     }
 
+    /** Inspect the command before dispatch so policy can apply to the root action. */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void command(PlayerCommandPreprocessEvent event) {
         Options policy = options;
@@ -332,6 +388,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                     "[StaffGen] " + actor.getName() + " /" + root);
     }
 
+    /** Extract only a non-sensitive command label for audit and command spy. */
     static String safeRoot(String command, Set<String> hidden) {
         if (!command.startsWith("/")) return null;
         int end = 1;
@@ -343,6 +400,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         return label;
     }
 
+    /** Send monitoring output only to observers who still have permission. */
     private void observe(
             Set<UUID> observers, String action, Player actor, Player recipient, String message) {
         for (Iterator<UUID> it = observers.iterator(); it.hasNext(); ) {
@@ -359,26 +417,31 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         }
     }
 
+    /** Check that the sender is allowed to see the target player. */
     private static boolean visible(CommandSender viewer, Player target) {
         return !(viewer instanceof Player p) || p.canSee(target);
     }
 
+    /** Validate the condition before continuing with this operation. */
     private static void require(boolean enabled) {
         if (!enabled)
             throw new IllegalArgumentException("This feature is disabled in activity.yml.");
     }
 
+    /** Route chat through mute, staff channel and public chat restrictions. */
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void chat(AsyncPlayerChatEvent event) {
         if (options.chat())
             write(event.getPlayer().getUniqueId().toString(), "chat", event.getMessage());
     }
 
+    /** Restore event-specific player state when this session starts. */
     @EventHandler
     public void join(PlayerJoinEvent event) {
         if (options.logins()) write(event.getPlayer().getUniqueId().toString(), "login", "joined");
     }
 
+    /** Remove the player from the group channel. */
     @EventHandler
     public void leave(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
@@ -389,14 +452,17 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         if (options.logins()) write(id.toString(), "login", "left");
     }
 
+    /** Persist the prepared values using this component's storage contract. */
     private void write(String actor, String kind, String message) {
         disk(() -> journal.append(actor, kind, message));
     }
 
     private interface DiskTask {
+        /** Perform one operation on the journal worker. */
         void run() throws IOException;
     }
 
+    /** Submit journal I/O to its bounded worker. */
     private boolean disk(DiskTask task) {
         try {
             io.execute(
@@ -414,12 +480,14 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         }
     }
 
+    /** Report when a full I/O queue drops journal work. */
     private void reportLoss() {
         long count = dropped.incrementAndGet();
         if (count == 1 || count % 100 == 0)
             plugin.getLogger().warning("Activity journal operations lost: " + count);
     }
 
+    /** Release the resources owned by this component at shutdown. */
     @Override
     public void close() {
         maintenance.cancel();

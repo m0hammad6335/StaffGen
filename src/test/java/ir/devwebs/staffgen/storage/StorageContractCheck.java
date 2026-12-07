@@ -1,0 +1,125 @@
+package ir.devwebs.staffgen.storage;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.UUID;
+import java.util.concurrent.CompletionException;
+
+/** Run against an empty, disposable data folder. The config selects the actual storage provider. */
+public final class StorageContractCheck {
+    public static void main(String[] args) throws Exception {
+        Path root = Path.of(args[0]).toAbsolutePath();
+        YamlConfiguration settings = new YamlConfiguration();
+        settings.load(root.resolve("config.yml").toFile());
+        UUID player = UUID.randomUUID();
+        CaseBook.Entry ban =
+                new CaseBook.Entry(
+                        UUID.randomUUID(),
+                        player,
+                        "console",
+                        "ban",
+                        "Unicode «آزمایش»\nwith a newline",
+                        123456789,
+                        0,
+                        null);
+        CaseBook.Entry undo =
+                new CaseBook.Entry(
+                        UUID.randomUUID(),
+                        player,
+                        "console",
+                        "unban",
+                        "Reviewed",
+                        123456790,
+                        0,
+                        ban.id());
+
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            cases.append(ban).join();
+            cases.append(ban).join();
+            require(cases.count(entry -> entry.id().equals(ban.id())) == 1, "Duplicate insertion");
+            require(cases.active(player, "ban").orElseThrow().equals(ban), "Active lookup failed");
+            CaseBook.Entry conflict =
+                    new CaseBook.Entry(ban.id(), player, "other", "ban", "Conflict", 10, 0, null);
+            try {
+                cases.append(conflict).join();
+                throw new AssertionError("Accepted a conflicting ID");
+            } catch (CompletionException expected) {
+                require(cases.find(ban.id()).equals(ban), "Conflict changed original record");
+            }
+        }
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            require(
+                    cases.active(player, "ban").orElseThrow().equals(ban),
+                    "Case did not survive restart");
+            cases.append(undo).join();
+        }
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            require(cases.active(player, "ban").isEmpty(), "Revocation did not survive restart");
+            require(undo.equals(cases.closure(ban.id())), "Closure link was lost");
+            require(
+                    cases.page(entry -> entry.player().equals(player), 2, 1)
+                            .equals(Arrays.asList(ban)),
+                    "Pagination did not preserve case order");
+        }
+        checkReportReviews(root, settings, player);
+        System.out.println(settings.getString("storage", "yaml") + " storage checks passed.");
+    }
+
+    /** A reopened report keeps all prior decisions across storage restarts. */
+    private static void checkReportReviews(Path root, YamlConfiguration settings, UUID player)
+            throws Exception {
+        UUID reviewer = UUID.randomUUID();
+        long start = System.currentTimeMillis();
+        var report =
+                new CaseBook.Entry(
+                        UUID.randomUUID(),
+                        player,
+                        player.toString(),
+                        "report",
+                        "Example report",
+                        start,
+                        0,
+                        null);
+        var progress = review(report, reviewer, "progress", "Checking | evidence", start + 1);
+        var done = review(report, reviewer, "done", "", start + 2);
+        var reopen = review(report, reviewer, "open", "New evidence", start + 3);
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            cases.append(report).join();
+            cases.append(progress).join();
+            require(cases.open(report), "In progress reports should remain pending");
+            require(
+                    cases.requestState(report).note().equals("Checking | evidence"),
+                    "Review lost note");
+            cases.append(done).join();
+            require(!cases.open(report), "Done report should leave pending queue");
+        }
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            require(
+                    cases.requestState(report).status().equals("done"),
+                    "Review did not survive restart");
+            cases.append(reopen).join();
+            require(cases.open(report), "Staff could not reopen a request");
+            require(cases.byActor(reviewer).size() == 3, "Review decisions were lost");
+        }
+    }
+
+    /** Construct one status update with a deterministic order for the check. */
+    private static CaseBook.Entry review(
+            CaseBook.Entry report, UUID reviewer, String status, String note, long at) {
+        return new CaseBook.Entry(
+                UUID.randomUUID(),
+                report.player(),
+                reviewer.toString(),
+                "request-review",
+                CaseBook.reviewPayload(report.id(), status, note),
+                at,
+                0,
+                null);
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}

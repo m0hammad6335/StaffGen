@@ -1,0 +1,13 @@
+# Titles accept hex color and style tags, {accent} and {player}.
+history-gui:
+  days: '<{accent}><bold>ɪɴᴠ ʜɪsᴛᴏʀʏ</bold> <#4B5D5F>┃ <#FFFFFF>{player}'
+  day-icon: BOOK
+  back: Back to dates
+  list: '<{accent}><bold>ɪɴᴠ ʜɪsᴛᴏʀʏ</bold> <#4B5D5F>┃ <#FFFFFF>{player}'
+  inventory: '<{accent}>{player} <#4B5D5F>┃ <#FFFFFF>{time}'
+  ender: '<{accent}>{player} <#4B5D5F>┃ <#FFFFFF>ᴇɴᴅᴇʀ ᴄʜᴇsᴛ'
+  previous: Previous page
+  next: Next page
+  ender-icon: ENDER_CHEST
+  ender-label: Ender chest
+  snapshot-icon: CHEST

@@ -1,0 +1,11 @@
+# Join/quit and periodic snapshots mirror WardenMc inventory history.
+# Data is local and retention applies even when capture is disabled.
+history:
+  enabled: true
+  on-join: true
+  on-quit: true
+  interval-minutes: 10
+  skip-unchanged: true
+  retention-days: 7
+  max-per-player: 128
+  max-kib: 512

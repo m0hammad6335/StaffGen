@@ -79,8 +79,8 @@ Stop all writers and take a backup of both stores. Create two StaffGen configura
 Run the utility with the StaffGen JAR, Spigot API and its runtime dependencies on the classpath. A matching shaded Spigot API JAR supplies the runtime dependencies on a workstation. Use a semicolon as the classpath separator on Windows and a colon on Linux. Each configuration directory can have its own JDBC `drivers/` directory.
 
 ```sh
-java -cp "StaffGen.jar:spigot-api-shaded.jar" ir.devwebs.staffgen.CaseTransfer old-data new-data
-java -cp "StaffGen.jar:spigot-api-shaded.jar" ir.devwebs.staffgen.CaseTransfer old-data new-data --apply
+java -cp "StaffGen.jar:spigot-api-shaded.jar" ir.devwebs.staffgen.storage.CaseTransfer old-data new-data
+java -cp "StaffGen.jar:spigot-api-shaded.jar" ir.devwebs.staffgen.storage.CaseTransfer old-data new-data --apply
 ```
 
 After a copy, the utility rereads the destination and compares all source records, including closure links and UUIDs. A rerun skips identical entries. A conflicting UUID stops the copy before any new record is inserted. A transfer copies the case ledger. Move YAML configuration, offline inventory or separate activity files according to their own backup procedures. To roll back, restore the old settings and the backup captured at cutover.

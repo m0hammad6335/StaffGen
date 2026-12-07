@@ -18,6 +18,7 @@ theme:
 # Player-facing text lives in messages.yml. Existing messages.* overrides also work.
 page-size: 10
 request-cooldown-seconds: 60
+reports-per-day: 3
 disabled-actions: []
 freeze-allowed-actions: [help, report, helpop, appeal]
 muted-blocked-commands: [msg, tell, w, r, reply, me, whisper, mail, group]

@@ -11,7 +11,27 @@ commands:
     aliases: [staffgen]
     description: Open the StaffGen command list
     usage: /sg [command]
+  invhistory:
+    aliases: [winvlog, winvhistory, winvhist, wih]
+    description: Review saved player inventory snapshots
+    usage: /invhistory <player> [YYYY-MM-DD] [page]
 permissions:
+  staffgen.settings:
+    default: false
+  staffgen.access:
+    default: false
+  staffgen.logmenu:
+    default: false
+  staffgen.rankpicker:
+    default: false
+  staffgen.staffmode:
+    default: false
+  staffgen.check:
+    default: false
+  staffgen.management:
+    default: false
+  staffgen.invhistory:
+    default: false
   staffgen.help:
     default: true
   staffgen.menu:

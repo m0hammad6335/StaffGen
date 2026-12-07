@@ -1,0 +1,9 @@
+# WardenMc chat templates. Trusted rank text is configured independently of player input.
+warden-chat:
+  staff: '<gradient:#0B5754:#0FB5AE><bold>sᴄ</bold></gradient> <#4B5D5F>┃ {rank} <#5CE1E6>{player}<#4B5D5F>: <#FFFFFF>{message}'
+  sent: '<#4B5D5F>[<#5CE1E6>ᴍᴇ <#4B5D5F>» <#5CE1E6>{to}<#4B5D5F>] <#FFFFFF>{message}'
+  received: '<#4B5D5F>[<#5CE1E6>{from} <#4B5D5F>» <#5CE1E6>ᴍᴇ<#4B5D5F>] <#FFFFFF>{message}'
+  owner: '&#FFF4B8&lᴏ&#FFD966&lᴡ&#FFBF26&lɴ&#FFA500&lᴇ&#E68A00&lʀ'
+  member: '<#9AA9AB>ᴍᴇᴍʙᴇʀ'
+  console: '<#E8B04A><bold>ᴄᴏɴsᴏʟᴇ</bold>'
+  roles: {}

@@ -54,3 +54,21 @@ ignored: 'Ignoring messages from {player}.'
 unignored: 'Messages from {player} enabled.'
 private-chat: '[Private] {from} → {to}: {message}'
 chat-restricted: 'Public chat is temporarily restricted.'
+
+history-empty: No inventory snapshot is available for that date or page.
+history-invalid-date: Use YYYY-MM-DD for the snapshot date.
+history-unreadable: The inventory snapshot could not be read.
+history-busy: The snapshot queue is busy. Please retry.
+history-entry: '<#FFFFFF>{time} <{accent}>┃ {type}'
+report-limit: You have reached the daily report limit.
+history-day: '<#FFFFFF>{date} <{accent}>┃ {count} snapshots'
+need-reason: Enter a reason for this preset.
+
+staffmode-on: '<#3DDC84>✔ <#9AA9AB>Staff mode <#3DDC84>ON <#4B5D5F>(your inventory is saved).'
+staffmode-off: '<#9AA9AB>Staff mode <#E84A5F>OFF <#4B5D5F>- everything is back.'
+staffmode-disabled: '<#E84A5F>✖ <#9AA9AB>This is turned off in the Staff Mode configuration.'
+staffmode-cursor: Put the item on your cursor away before entering Staff Mode.
+staffmode-inventory-size: This inventory exceeds the Staff Mode backup limit.
+report-status: 'Request {id}: {status}. {note}'
+settings-file: 'Edit plugins/StaffGen/{path} and run /sg reload.'
+freeze-private-chat: '<#5CE1E6>❄ {player}<#4B5D5F>: <#FFFFFF>{message}'

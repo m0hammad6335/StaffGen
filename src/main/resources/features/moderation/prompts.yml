@@ -1,0 +1,13 @@
+# Chat input used by inventory buttons. No command strings are executed from player replies.
+warden-prompts:
+  timeout-seconds: 30
+  player: '<#9AA9AB>Type the <#5CE1E6>name <#9AA9AB>of the player <#4B5D5F>(online or offline)<#9AA9AB>.'
+  reason: '<#9AA9AB>Type the <#5CE1E6>reason<#9AA9AB>.'
+  case-id: '<#9AA9AB>Type the <#5CE1E6>case ID <#9AA9AB>or enter cancel.'
+  note: '<#9AA9AB>Type the note.'
+  rank: '<#9AA9AB>Type the staff rank.'
+  cancelled: '<#9AA9AB>Cancelled.'
+  expired: '<#9AA9AB>Input timed out.'
+  unavailable: '<#E84A5F>This action is unavailable on this server.'
+  date: '<#9AA9AB>Type a date in YYYY-MM-DD format.'
+  remove: '<#E84A5F>Type <#FFFFFF>confirm <#E84A5F>to remove this staff rank.'

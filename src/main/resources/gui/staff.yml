@@ -1,0 +1,6 @@
+# Items and title for the main staff menu.
+gui-title: '<{accent}><bold>sᴛᴀꜰꜰ ᴍᴇɴᴜ</bold>'
+# menu overrides inherited buttons by their canonical /sg action.
+menu: {}
+# Use the original six-row WardenMc layout.
+warden-layout: true
