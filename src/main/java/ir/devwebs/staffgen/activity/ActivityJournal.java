@@ -50,6 +50,17 @@ final class ActivityJournal {
     /** Read a bounded set of entries belonging to one actor and journal category. */
     List<String> tail(LocalDate day, Predicate<String> visibleCategory, String actor, int limit)
             throws IOException {
+        return tail(day, visibleCategory, actor, limit, fields -> true);
+    }
+
+    /** Apply per-player reset checkpoints before filling the requested page. */
+    List<String> tail(
+            LocalDate day,
+            Predicate<String> visibleCategory,
+            String actor,
+            int limit,
+            Predicate<String[]> visibleRecord)
+            throws IOException {
         Deque<String> result = new ArrayDeque<>();
         Path path = file(day);
         if (Files.exists(path)) {
@@ -58,7 +69,8 @@ final class ActivityJournal {
                     String[] fields = line.split("\t", 4);
                     if (fields.length == 4
                             && visibleCategory.test(fields[2])
-                            && (actor == null || actor.equals(fields[1]))) {
+                            && (actor == null || actor.equals(fields[1]))
+                            && visibleRecord.test(fields)) {
                         if (result.size() == limit) result.removeFirst();
                         result.addLast(String.join("  ", fields));
                     }

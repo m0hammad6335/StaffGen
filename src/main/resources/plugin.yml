@@ -16,6 +16,58 @@ commands:
     description: Review saved player inventory snapshots
     usage: /invhistory <player> [YYYY-MM-DD] [page]
 permissions:
+  staffgen.review.alerts:
+    default: false
+  staffgen.setup-lp:
+    default: false
+  staffgen.check.ip:
+    default: false
+  staffgen.alt.bypass:
+    default: false
+  staffgen.alert:
+    default: false
+  staffgen.afk.alerts:
+    default: false
+  staffgen.config:
+    default: false
+  staffgen.vanish.others:
+    default: false
+  staffgen.freeze.bulk:
+    default: false
+  staffgen.reset:
+    default: false
+  staffgen.shards:
+    default: false
+  staffgen.chats:
+    default: false
+  staffgen.commands:
+    default: false
+  staffgen.logins:
+    default: false
+  staffgen.invsee.edit:
+    default: false
+  staffgen.invhistory.copy:
+    default: false
+  staffgen.profile.others:
+    default: false
+  staffgen.stats.others:
+    default: false
+  staffgen.appeals:
+    default: false
+  staffgen.reports.store:
+    default: false
+  staffgen.reports.bug:
+    default: false
+  staffgen.reports.staff:
+    default: false
+  staffgen.logs.chats:
+    default: false
+  staffgen.logs.commands:
+    default: false
+  staffgen.logs.logins:
+    default: false
+  staffgen.notify:
+    default: false
   staffgen.settings:
     default: false
   staffgen.access:
@@ -133,13 +185,13 @@ permissions:
   staffgen.staffchat:
     default: false
   staffgen.msg:
-    default: false
+    default: true
   staffgen.reply:
-    default: false
+    default: true
   staffgen.ignore:
-    default: false
+    default: true
   staffgen.group:
-    default: false
+    default: true
   staffgen.chatlock:
     default: false
   staffgen.slowchat:

@@ -28,22 +28,8 @@ public final class WardenMenus {
                     Map.entry("logs", "logmenu"));
     private static final Set<String> NEED_TARGET =
             Set.of(
-                    "ban",
-                    "mute",
-                    "warn",
-                    "kick",
-                    "alts",
-                    "check",
-                    "staffwarn",
-                    "setrank",
-                    "promote",
-                    "demote",
-                    "inspect",
-                    "punish",
-                    "history",
-                    "freeze",
-                    "notes");
-    private static final Set<String> MAIN_UNAVAILABLE = Set.of("shards", "reset");
+                    "ban", "mute", "warn", "kick", "alts", "check", "setrank", "promote", "demote",
+                    "inspect", "punish", "history", "freeze", "reset", "notes");
 
     private final StaffGen plugin;
     private final WardenLayout layout;
@@ -52,6 +38,8 @@ public final class WardenMenus {
     private final PlayerScreens players;
     private final ReportWizard reportWizard;
     private final ReportDesk reportDesk;
+    private final TeamScreens teamScreens;
+    private final AdminScreens adminScreens;
 
     /** Connect the original layout to the shared permission gate and preset policy. */
     public WardenMenus(StaffGen plugin) {
@@ -62,6 +50,8 @@ public final class WardenMenus {
         players = new PlayerScreens(plugin, this, layout);
         reportWizard = new ReportWizard(plugin, layout, prompts);
         reportDesk = new ReportDesk(plugin, this, layout, prompts);
+        teamScreens = new TeamScreens(plugin, this, layout);
+        adminScreens = new AdminScreens(plugin, this, layout, prompts);
     }
 
     /** Register the private chat prompt listener separately from inventory control. */
@@ -71,7 +61,12 @@ public final class WardenMenus {
 
     /** Open the six-row staff menu and populate the original button positions. */
     public void main(Player viewer) {
-        String[] fields = {"player", viewer.getName(), "shards", "0"};
+        String[] fields = {
+            "player",
+            viewer.getName(),
+            "shards",
+            Long.toString(plugin.cases().shards(viewer.getUniqueId()))
+        };
         Map<String, String> trusted = Map.of("rank", plugin.rankLabel(viewer));
         var view = layout.view("main", () -> plugin.allowed(viewer, "menu"), trusted, fields);
         view.button(
@@ -87,10 +82,15 @@ public final class WardenMenus {
             int slot = option.getInt("slot", -1);
             if (slot < 0 || slot >= layout.size("main")) continue;
             var icon = layout.item("buttons.main-" + id, null, trusted, fields);
-            if (MAIN_UNAVAILABLE.contains(id) && !option.isString("staffgen-action")) {
-                view.item(slot, layout.locked(icon, option.getString("node", id)));
-            } else if (plugin.allowed(viewer, action)) {
-                view.button(slot, icon, action, () -> mainAction(viewer, action));
+            if (plugin.allowedButton(viewer, "main", id, action)) {
+                view.button(
+                        slot,
+                        icon,
+                        action,
+                        () -> {
+                            if (plugin.allowedButton(viewer, "main", id, action))
+                                mainAction(viewer, action);
+                        });
             } else view.item(slot, layout.locked(icon, option.getString("node", id)));
         }
         layout.bar(viewer, view, "main", "menu", null);
@@ -111,6 +111,7 @@ public final class WardenMenus {
         }
         switch (action) {
             case "bans", "mutes" -> active(viewer, action, 1);
+            case "staffwarn" -> warnStaff(viewer, 1);
             case "requests" -> reports(viewer, 1);
             case "undo" ->
                     prompts.ask(
@@ -165,6 +166,56 @@ public final class WardenMenus {
         reportWizard.open(viewer);
     }
 
+    /** Let a report author rate the staff member who handled the request. */
+    public void review(Player viewer, CaseBook.Entry offer) {
+        var target = plugin.metrics().reviewer(offer);
+        var view =
+                layout.view(
+                        "review",
+                        () ->
+                                plugin.cases().open(offer)
+                                        && offer.player().equals(viewer.getUniqueId()),
+                        Map.of(),
+                        "staff",
+                        Objects.toString(target.getName(), "-"),
+                        "id",
+                        offer.reason());
+        var slots = layout.section("menus.review").getIntegerList("list-slots");
+        for (int i = 0; i < Math.min(slots.size(), 5); i++) {
+            int stars = i + 1;
+            view.button(
+                    slots.get(i),
+                    layout.item("buttons.review-" + stars, null, Map.of()),
+                    "report",
+                    right -> {
+                        if (!right) plugin.metrics().rate(viewer, offer, stars, "");
+                        else
+                            prompts.ask(
+                                    viewer,
+                                    "report",
+                                    "review-comment",
+                                    comment ->
+                                            plugin.metrics().rate(viewer, offer, stars, comment));
+                    });
+        }
+        view.button(
+                layout.slot("review", "skip", 22),
+                layout.item("buttons.review-skip", null, Map.of()),
+                "report",
+                () -> plugin.metrics().rate(viewer, offer, 0, ""));
+        view.open(viewer);
+    }
+
+    /** Open the staff rewards shop. */
+    public void shards(Player viewer) {
+        teamScreens.shards(viewer);
+    }
+
+    /** Open this player's reset options. */
+    public void reset(Player viewer, OfflinePlayer target) {
+        teamScreens.reset(viewer, target);
+    }
+
     /** Open the frozen-player notice and its rate-limited staff help shortcut. */
     public void frozen(Player player) {
         var view =
@@ -208,42 +259,14 @@ public final class WardenMenus {
         players.ranks(viewer, target);
     }
 
-    /** Show the permissions currently assigned to the configured rank ladder. */
+    /** Open the editable rank and player access list. */
     public void access(Player viewer, int page) {
-        players.access(viewer, page);
+        adminScreens.access(viewer, page);
     }
 
-    /** Display reload and configuration shortcuts without exposing secrets or arbitrary values. */
+    /** Browse editable staff presentation settings. */
     public void settings(Player viewer) {
-        var view = layout.view("settings", () -> plugin.allowed(viewer, "settings"), Map.of());
-        var options = layout.section("menus.settings.files");
-        for (String id : options.getKeys(false)) {
-            var file = options.getConfigurationSection(id);
-            if (file == null) continue;
-            String path = file.getString("path", "config.yml");
-            view.button(
-                    file.getInt("slot", -1),
-                    layout.item(
-                            "buttons.settings-file",
-                            ServerPresentation.icon(file.getString("material", "BOOK")),
-                            Map.of("name", file.getString("name", id)),
-                            "path",
-                            path),
-                    "settings",
-                    () -> plugin.tell(viewer, plugin.tr("settings-file", "path", path)));
-        }
-        if (plugin.allowed(viewer, "reload")) {
-            view.button(
-                    layout.slot("settings", "reload", 31),
-                    layout.item("buttons.settings-reload", null, Map.of()),
-                    "reload",
-                    () -> {
-                        plugin.execute(viewer, "reload");
-                        settings(viewer);
-                    });
-        }
-        layout.bar(viewer, view, "settings", "settings", () -> main(viewer));
-        view.open(viewer);
+        adminScreens.settings(viewer, "", 1);
     }
 
     /** Let staff select a player journal without typing a date or category first. */
@@ -270,18 +293,115 @@ public final class WardenMenus {
                     icon,
                     "logs",
                     () ->
-                            prompts.ask(
-                                    viewer,
-                                    "logs",
-                                    "player",
-                                    name ->
-                                            plugin.activity()
-                                                    .playerLog(
-                                                            viewer,
-                                                            plugin.target(viewer, name),
-                                                            category)));
+                            plugin.activity()
+                                    .staffLog(
+                                            viewer,
+                                            category,
+                                            null,
+                                            java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
         }
         layout.bar(viewer, view, "logcats", "logmenu", () -> main(viewer));
+        view.open(viewer);
+    }
+
+    /** Present the general category browser with the original date and player controls. */
+    public void staffLog(
+            Player viewer,
+            String category,
+            OfflinePlayer target,
+            java.time.LocalDate day,
+            List<String> lines,
+            int page) {
+        String permission =
+                Set.of("chats", "commands", "logins").contains(category)
+                        ? "logs." + category
+                        : "logs";
+        String name = target == null ? layout.word("everybody", "Everybody") : target.getName();
+        var view =
+                layout.view(
+                        "logs",
+                        () ->
+                                plugin.allowed(viewer, permission)
+                                        && (target == null || visible(viewer, target, permission)),
+                        Map.of("type", layout.word("log-" + category, category)),
+                        "date",
+                        day.toString(),
+                        "player",
+                        name);
+        int size = layout.size("logs") - 9;
+        int perPage = Math.max(1, size);
+        int start = (page - 1) * perPage;
+        for (int i = start; i < Math.min(start + perPage, lines.size()); i++) {
+            String[] fields = lines.get(lines.size() - i - 1).split("  ", 4);
+            if (fields.length < 4) continue;
+            view.item(
+                    i - start,
+                    layout.item(
+                            "buttons.log-line",
+                            null,
+                            Map.of(),
+                            "time",
+                            fields[0],
+                            "player",
+                            plugin.cachedActorName(fields[1]),
+                            "text",
+                            fields[3]));
+        }
+        if (lines.isEmpty()) view.item(22, layout.item("buttons.empty", null, Map.of()));
+        navigation(
+                viewer,
+                view,
+                "logs",
+                permission,
+                page,
+                lines.size(),
+                perPage,
+                () -> logCategories(viewer),
+                next -> staffLog(viewer, category, target, day, lines, next));
+        view.button(
+                size + 2,
+                layout.item("buttons.log-filter-player", null, Map.of(), "player", name),
+                permission,
+                () ->
+                        prompts.ask(
+                                viewer,
+                                permission,
+                                "player",
+                                answer ->
+                                        plugin.activity()
+                                                .staffLog(
+                                                        viewer,
+                                                        category,
+                                                        answer.equalsIgnoreCase("all")
+                                                                ? null
+                                                                : plugin.target(viewer, answer),
+                                                        day)));
+        view.button(
+                size + 4,
+                layout.item("buttons.log-search", null, Map.of(), "date", day.toString()),
+                permission,
+                () ->
+                        prompts.ask(
+                                viewer,
+                                permission,
+                                "date",
+                                answer -> {
+                                    try {
+                                        plugin.activity()
+                                                .staffLog(
+                                                        viewer,
+                                                        category,
+                                                        target,
+                                                        java.time.LocalDate.parse(answer));
+                                    } catch (java.time.format.DateTimeParseException invalid) {
+                                        throw new IllegalArgumentException("history-invalid-date");
+                                    }
+                                }));
+        view.button(
+                size + 6,
+                layout.item("buttons.log-file", null, Map.of()),
+                permission,
+                () -> plugin.tell(viewer, plugin.tr("logs-file", "day", day.toString())));
         view.open(viewer);
     }
 
@@ -302,13 +422,20 @@ public final class WardenMenus {
                             "staffgen-action",
                             switch (id) {
                                 case "bans", "mutes", "warns", "kicks" -> "check";
-                                case "logins", "chats", "commands" -> "logs";
+                                case "logins", "chats", "commands" -> "logs." + id;
                                 default -> id;
                             });
             var icon = layout.item("buttons.check-" + id, null, trust, fields);
             int slot = option.getInt("slot", -1);
-            if (plugin.allowed(viewer, action)) {
-                view.button(slot, icon, action, () -> checkAction(viewer, target, id, action));
+            if (plugin.allowedButton(viewer, "check", id, action)) {
+                view.button(
+                        slot,
+                        icon,
+                        action,
+                        () -> {
+                            if (plugin.allowedButton(viewer, "check", id, action))
+                                checkAction(viewer, target, id, action);
+                        });
             } else view.item(slot, layout.locked(icon, option.getString("node", id)));
         }
         layout.bar(viewer, view, "check", "check", () -> main(viewer));
@@ -332,8 +459,17 @@ public final class WardenMenus {
         }
     }
 
-    /** Display each kind at the original sanction selection positions. */
+    private record Choice(String kind, String key, ConfigurationSection preset) {}
+
+    /** Display all original presets together and keep draft evidence through navigation. */
     public void punish(Player viewer, OfflinePlayer target) {
+        punish(viewer, target, 1, "");
+    }
+
+    /** Place available and locked presets in the same list order as WardenMC. */
+    private void punish(Player viewer, OfflinePlayer target, int page, String evidence) {
+        if (!visible(viewer, target, "punish")) throw new IllegalArgumentException("denied");
+        plugin.protect(viewer, target);
         var view =
                 layout.view(
                         "punish",
@@ -341,30 +477,114 @@ public final class WardenMenus {
                         Map.of(),
                         "player",
                         target.getName());
-        int[] slots = {10, 12, 14, 16};
-        List<String> kinds = List.of("ban", "mute", "warn", "kick");
-        for (int i = 0; i < kinds.size(); i++) {
-            String kind = kinds.get(i);
-            var icon =
-                    layout.item("buttons.main-" + kind, null, Map.of(), "player", target.getName());
-            if (plugin.allowed(viewer, kind))
-                view.button(slots[i], icon, kind, () -> presets(viewer, target, kind));
-            else view.item(slots[i], layout.locked(icon, kind));
-        }
         int bar = layout.size("punish") - 9;
-        layout.bar(viewer, view, "punish", "punish", () -> main(viewer));
+        var choices = new ArrayList<Choice>();
+        for (String kind : List.of("ban", "mute", "warn", "kick")) {
+            var group = policy.list(kind);
+            if (group == null) continue;
+            for (String key : group.getKeys(false)) {
+                var preset = group.getConfigurationSection(key);
+                if (preset != null) choices.add(new Choice(kind, key, preset));
+            }
+        }
+        var slots = layout.section("menus.punish").getIntegerList("list-slots");
+        if (slots.isEmpty()) slots = java.util.stream.IntStream.range(0, bar).boxed().toList();
+        int perPage = Math.max(1, slots.size());
+        int start = (page - 1) * perPage;
+        for (int i = start; i < Math.min(start + slots.size(), choices.size()); i++) {
+            Choice choice = choices.get(i);
+            String kind = choice.kind();
+            var preset = choice.preset();
+            boolean allowed = plugin.allowed(viewer, kind) && policy.allowed(viewer, preset);
+            String label = preset.getString("name", preset.getString("reason", choice.key()));
+            long repeats = policy.repeats(target.getUniqueId(), kind, preset, label);
+            String rank =
+                    preset.getString(
+                            "rank",
+                            plugin.config().getString("warden-gui.access." + kind, "owner"));
+            var icon =
+                    layout.item(
+                            allowed ? "buttons.punish-entry" : "buttons.punish-entry-locked",
+                            allowed
+                                    ? ServerPresentation.icon(preset.getString("icon", "PAPER"))
+                                    : null,
+                            Map.of(
+                                    "name",
+                                    label.replace(
+                                            "{reason}",
+                                            layout.word("own-reason", "Your own reason")),
+                                    "kind",
+                                    kind(kind),
+                                    "rank",
+                                    plugin.roleLabel(rank)),
+                            "real",
+                            duration(kind, policy.duration(kind, preset, repeats)),
+                            "num",
+                            Long.toString(repeats + 1),
+                            "before",
+                            Long.toString(repeats),
+                            "note",
+                            preset.getString("staff-note", ""));
+            int slot = slots.get(i - start);
+            if (allowed)
+                view.button(
+                        slot,
+                        icon,
+                        kind,
+                        () ->
+                                choose(
+                                        viewer,
+                                        target,
+                                        kind,
+                                        choice.key(),
+                                        evidence,
+                                        () -> punish(viewer, target, page, evidence)));
+            else view.item(slot, icon);
+        }
+        navigation(
+                viewer,
+                view,
+                "punish",
+                "punish",
+                page,
+                choices.size(),
+                perPage,
+                () -> main(viewer),
+                next -> punish(viewer, target, next, evidence));
+        var controls = layout.section("menus.punish.bar");
         view.item(
-                bar + 4,
+                bar + controls.getInt("head", 4),
                 layout.head(
                         "buttons.target-head",
                         target,
                         targetLabels(target),
                         targetFields(target, viewer)));
         view.button(
-                bar + 7,
-                layout.item("buttons.punish-history", null, Map.of()),
+                bar + controls.getInt("history", 7),
+                layout.item("buttons.punish-history", null, Map.of(), "player", target.getName()),
                 "history",
-                () -> history(viewer, target, "ban", 1, () -> punish(viewer, target)));
+                () ->
+                        history(
+                                viewer,
+                                target,
+                                "ban",
+                                1,
+                                () -> punish(viewer, target, page, evidence)));
+        view.button(
+                bar + controls.getInt("evidence", 1),
+                layout.item(
+                        "buttons.punish-evidence",
+                        null,
+                        Map.of(),
+                        "evidence",
+                        evidence.isEmpty() ? "-" : evidence),
+                "punish",
+                () ->
+                        prompts.ask(
+                                viewer,
+                                "punish",
+                                "evidence",
+                                answer -> punish(viewer, target, page, answer)));
         view.open(viewer);
     }
 
@@ -443,15 +663,37 @@ public final class WardenMenus {
 
     /** Ask for custom text before opening the original Silent/Public selector. */
     private void choose(Player viewer, OfflinePlayer target, String kind, String key) {
+        choose(viewer, target, kind, key, "", () -> presets(viewer, target, kind));
+    }
+
+    /** Carry the draft back to its originating preset screen. */
+    private void choose(
+            Player viewer,
+            OfflinePlayer target,
+            String kind,
+            String key,
+            String evidence,
+            Runnable back) {
         var preset = policy.get(kind, key);
         if (!policy.allowed(viewer, preset)) throw new IllegalArgumentException("denied");
         if (preset.getBoolean("ask-reason")) {
-            prompts.ask(viewer, kind, "reason", text -> mode(viewer, target, kind, key, text));
-        } else mode(viewer, target, kind, key, "");
+            prompts.ask(
+                    viewer,
+                    kind,
+                    "reason",
+                    text -> mode(viewer, target, kind, key, text, evidence, back));
+        } else mode(viewer, target, kind, key, "", evidence, back);
     }
 
     /** Submit the preset only after the moderator chooses its visibility. */
-    private void mode(Player viewer, OfflinePlayer target, String kind, String key, String custom) {
+    private void mode(
+            Player viewer,
+            OfflinePlayer target,
+            String kind,
+            String key,
+            String custom,
+            String evidence,
+            Runnable back) {
         if (!visible(viewer, target, kind)) throw new IllegalArgumentException("denied");
         var preset = policy.get(kind, key);
         if (!policy.allowed(viewer, preset)) throw new IllegalArgumentException("denied");
@@ -464,15 +706,14 @@ public final class WardenMenus {
                     layout.slot("mode", visibility, visibility.equals("silent") ? 11 : 15),
                     layout.item("buttons.mode-" + visibility, null, trusted, fields),
                     kind,
-                    () -> {
-                        if (custom.isEmpty()) run(viewer, target, kind, "@" + key, visibility);
-                        else run(viewer, target, kind, "@" + key, visibility, custom);
-                    });
+                    () ->
+                            plugin.executePreset(
+                                    viewer, target, kind, key, visibility, custom, evidence));
         }
         view.item(
                 layout.slot("mode", "head", 13),
                 layout.head("buttons.mode-head", target, trusted, fields));
-        layout.bar(viewer, view, "mode", kind, () -> presets(viewer, target, kind));
+        layout.bar(viewer, view, "mode", kind, back);
         view.open(viewer);
     }
 
@@ -505,7 +746,10 @@ public final class WardenMenus {
                 "hist-over",
                 target,
                 kind,
-                entry -> entry.player().equals(target.getUniqueId()) && entry.kind().equals(kind),
+                entry ->
+                        entry.player().equals(target.getUniqueId())
+                                && entry.kind().equals(kind)
+                                && plugin.cases().visibleSanction(entry),
                 back,
                 next -> history(viewer, target, kind, next, back));
     }
@@ -573,7 +817,20 @@ public final class WardenMenus {
                             entry.id().toString(),
                             "time",
                             Instant.ofEpochMilli(entry.created()).toString());
-            if (id.equals("active") && plugin.allowed(viewer, "check"))
+            if (id.equals("hist") && !kind.equals("kick") && plugin.cases().open(entry)) {
+                String action = "un" + kind;
+                view.clickButton(
+                        slot++,
+                        icon,
+                        action,
+                        click -> {
+                            if (!click.isShiftClick())
+                                throw new IllegalArgumentException("history-shift-revoke");
+                            if (kind.equals("warn"))
+                                plugin.execute(viewer, action, entry.id().toString(), "menu");
+                            else run(viewer, owner, action, "menu");
+                        });
+            } else if (id.equals("active") && plugin.allowed(viewer, "check"))
                 view.button(slot++, icon, "check", () -> check(viewer, owner));
             else view.item(slot++, icon);
         }
@@ -618,6 +875,61 @@ public final class WardenMenus {
                 perPage,
                 () -> main(viewer),
                 next -> management(viewer, next));
+        if (plugin.allowed(viewer, "setrank"))
+            view.button(
+                    layout.size("management") - 5,
+                    layout.item("buttons.add-staff", null, Map.of()),
+                    "setrank",
+                    () ->
+                            prompts.ask(
+                                    viewer,
+                                    "setrank",
+                                    "player",
+                                    name -> ranks(viewer, plugin.target(viewer, name))));
+        view.open(viewer);
+    }
+
+    /** Choose a staff member for an internal warning, using the original rank restrictions. */
+    private void warnStaff(Player viewer, int page) {
+        var members = players.staffMembers(viewer);
+        var view =
+                layout.view(
+                        "warnstaff",
+                        () -> plugin.allowed(viewer, "staffwarn"),
+                        Map.of(),
+                        "count",
+                        Integer.toString(members.size()));
+        int size = Math.max(1, layout.size("warnstaff") - 9);
+        int first = (page - 1) * size;
+        for (int i = first; i < Math.min(first + size, members.size()); i++) {
+            OfflinePlayer target = members.get(i);
+            boolean eligible =
+                    !viewer.getUniqueId().equals(target.getUniqueId())
+                            && plugin.targetRank(target) < plugin.rank(viewer);
+            var icon =
+                    layout.head(
+                            eligible ? "buttons.staff-entry" : "buttons.staff-entry-higher",
+                            target,
+                            targetLabels(target),
+                            players.staffFields(target, viewer));
+            if (eligible)
+                view.button(
+                        i - first,
+                        icon,
+                        "staffwarn",
+                        () -> playerAction(viewer, "staffwarn", target));
+            else view.item(i - first, icon);
+        }
+        navigation(
+                viewer,
+                view,
+                "warnstaff",
+                "staffwarn",
+                page,
+                members.size(),
+                size,
+                () -> main(viewer),
+                next -> warnStaff(viewer, next));
         view.open(viewer);
     }
 
@@ -643,7 +955,7 @@ public final class WardenMenus {
                     };
             var icon = layout.item("buttons.panel-" + id, null, trusted, fields);
             int slot = option.getInt("slot", -1);
-            if (!plugin.allowed(viewer, action))
+            if (!plugin.allowedButton(viewer, "panel", id, action))
                 view.item(slot, layout.locked(icon, option.getString("node", id)));
             else
                 view.button(
@@ -651,6 +963,7 @@ public final class WardenMenus {
                         icon,
                         action,
                         () -> {
+                            if (!plugin.allowedButton(viewer, "panel", id, action)) return;
                             if (action.equals("logs"))
                                 plugin.activity().playerLog(viewer, target, id);
                             else if (id.equals("remove"))
@@ -676,11 +989,15 @@ public final class WardenMenus {
             String category,
             java.time.LocalDate day,
             List<String> lines) {
+        String permission =
+                Set.of("chats", "commands", "logins").contains(category)
+                        ? "logs." + category
+                        : "logs";
         var trusted = Map.of("type", layout.word("log-" + category, category));
         var view =
                 layout.view(
                         "logview",
-                        () -> visible(viewer, target, "logs"),
+                        () -> visible(viewer, target, permission),
                         trusted,
                         "player",
                         target.getName(),
@@ -711,7 +1028,7 @@ public final class WardenMenus {
                 viewer,
                 view,
                 "logview",
-                "logs",
+                permission,
                 () -> {
                     if (plugin.allowed(viewer, "check")) check(viewer, target);
                     else main(viewer);
@@ -719,11 +1036,11 @@ public final class WardenMenus {
         view.button(
                 bar + 4,
                 layout.item("buttons.log-search", null, Map.of(), "date", day.toString()),
-                "logs",
+                permission,
                 () ->
                         prompts.ask(
                                 viewer,
-                                "logs",
+                                permission,
                                 "date",
                                 text -> {
                                     try {
@@ -839,7 +1156,7 @@ public final class WardenMenus {
             "uuid",
             target.getUniqueId().toString(),
             "shards",
-            "0",
+            Long.toString(plugin.cases().shards(target.getUniqueId())),
             "level",
             online == null ? "-" : Integer.toString(online.getLevel()),
             "first",
@@ -849,9 +1166,16 @@ public final class WardenMenus {
             "location",
             location,
             "ip",
-            "-",
+            online != null
+                            && online.getAddress() != null
+                            && online.getAddress().getAddress() != null
+                            && plugin.allowed(viewer, "check.ip")
+                    ? online.getAddress().getAddress().getHostAddress()
+                    : "-",
             "alts",
-            "-",
+            plugin.alts().names(viewer, target).isEmpty()
+                    ? "-"
+                    : String.join(", ", plugin.alts().names(viewer, target)),
             "bans",
             count(target, "ban"),
             "mutes",

@@ -25,3 +25,7 @@ team-message-is-too-long: "Message is too long."
 team-empty: "No matching actions."
 team-no-pin: "No pinned announcement."
 team-profile: "Staff role: {name}"
+team-announcement: '<#E8B04A>{staff}<#4B5D5F> ┃ <#FFFFFF>{text}'
+team-announcement-sent: 'Announcement sent to {count} players.'
+team-stats: '{player} ({range}): {bans} bans, {mutes} mutes, {warns} warns, {kicks} kicks, {reports} reports, {appeals} appeals, {minutes} minutes, {rating} rating.'
+team-leaderboard: 'Staff leaderboard by {metric} ({range})'

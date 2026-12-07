@@ -413,7 +413,72 @@ public final class OfflineInventories implements Listener, AutoCloseable {
                         "invhistory",
                         () -> viewSnapshot(viewer, target, data, true, permission));
         }
+        if (permission.equals("invhistory") && plugin.allowed(viewer, "invhistory.copy")) {
+            view.button(
+                    size - 5,
+                    "LIME_DYE",
+                    plugin.tr("history-copy"),
+                    "invhistory.copy",
+                    () -> confirmCopy(viewer, target, data, ender));
+        }
         view.open(viewer);
+    }
+
+    /** Require a second click and recheck all snapshot permissions before granting items. */
+    private void confirmCopy(
+            Player viewer, OfflinePlayer target, YamlConfiguration data, boolean ender) {
+        var confirmation =
+                new StaffMenu.View(
+                        27,
+                        plugin.tr("history-copy"),
+                        () ->
+                                canRead(viewer, target, data, "invhistory")
+                                        && plugin.allowed(viewer, "invhistory.copy"));
+        confirmation.button(
+                11,
+                "LIME_DYE",
+                plugin.tr("history-copy-confirm"),
+                "invhistory.copy",
+                () -> copySnapshot(viewer, target, data));
+        confirmation.button(
+                15,
+                "BARRIER",
+                plugin.tr("history-back"),
+                "invhistory",
+                () -> viewSnapshot(viewer, target, data, ender, "invhistory"));
+        confirmation.open(viewer);
+    }
+
+    /** Copy all saved stacks, including the saved ender chest, after explicit confirmation. */
+    private void copySnapshot(Player viewer, OfflinePlayer target, YamlConfiguration data) {
+        if (!canRead(viewer, target, data, "invhistory")
+                || !plugin.allowed(viewer, "invhistory.copy"))
+            throw new IllegalArgumentException("denied");
+        int count = 0;
+        for (String part : List.of("inventory", "ender")) {
+            int limit = part.equals("inventory") ? 41 : enderSize(data);
+            for (int i = 0; i < limit; i++) {
+                ItemStack stack = data.getItemStack(part + "." + i);
+                if (stack == null || stack.getType().isAir()) continue;
+                viewer.getInventory()
+                        .addItem(stack.clone())
+                        .values()
+                        .forEach(
+                                left ->
+                                        viewer.getWorld()
+                                                .dropItemNaturally(viewer.getLocation(), left));
+                count++;
+            }
+        }
+        plugin.audit(viewer, "invhistory copy", target.getUniqueId());
+        plugin.tell(
+                viewer,
+                plugin.tr(
+                        "history-copied",
+                        "count",
+                        Integer.toString(count),
+                        "player",
+                        Objects.toString(target.getName(), "-")));
     }
 
     /** Guard live visibility as well as local staff rank before showing any history metadata. */

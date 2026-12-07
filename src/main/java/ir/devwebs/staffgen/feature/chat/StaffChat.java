@@ -28,7 +28,6 @@ public final class StaffChat implements Listener {
                     "clearchat");
     private final StaffGen plugin;
     private final Map<UUID, UUID> lastContact = new HashMap<>();
-    private final Map<UUID, Set<UUID>> ignored = new HashMap<>();
     private final Set<UUID> channel = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> lastChat = new ConcurrentHashMap<>();
     private volatile boolean locked;
@@ -112,21 +111,17 @@ public final class StaffChat implements Listener {
     /** Resolve the recipient and deliver the message with ignore and mute checks. */
     private void whisper(CommandInput in) {
         Player from = in.player();
+        if (in.action().equals("ignore")) {
+            ignore(from, in);
+            return;
+        }
         UUID previous = lastContact.get(from.getUniqueId());
         Player to =
                 in.action().equals("reply")
                         ? (previous == null ? null : Bukkit.getPlayer(previous))
                         : Bukkit.getPlayerExact(in.word(1));
         if (to == null || !from.canSee(to)) throw new IllegalArgumentException("unknown-online");
-        if (in.action().equals("ignore")) {
-            Set<UUID> list =
-                    ignored.computeIfAbsent(from.getUniqueId(), ignoredId -> new HashSet<>());
-            boolean added = list.add(to.getUniqueId());
-            if (!added) list.remove(to.getUniqueId());
-            plugin.tell(from, plugin.tr(added ? "ignored" : "unignored", "player", to.getName()));
-            return;
-        }
-        if (ignored.getOrDefault(to.getUniqueId(), Set.of()).contains(from.getUniqueId()))
+        if (plugin.cases().ignores(to.getUniqueId(), from.getUniqueId()))
             throw new IllegalArgumentException("unknown-online");
         if (plugin.muted(from)) throw new IllegalArgumentException("muted");
         String body = in.text(in.action().equals("reply") ? 1 : 2);
@@ -136,6 +131,40 @@ public final class StaffChat implements Listener {
         plugin.privateMessage(from, to, body);
         lastContact.put(to.getUniqueId(), from.getUniqueId());
         lastContact.put(from.getUniqueId(), to.getUniqueId());
+    }
+
+    /** List or toggle one persisted ignore, retaining the original staff exemption. */
+    private void ignore(Player actor, CommandInput input) {
+        if (input.words().length == 1) {
+            String names =
+                    String.join(
+                            ", ",
+                            plugin.cases().ignoredBy(actor.getUniqueId()).stream()
+                                    .map(id -> plugin.cachedActorName(id.toString()))
+                                    .sorted()
+                                    .toList());
+            plugin.tell(actor, plugin.tr("ignore-list", "players", names.isEmpty() ? "-" : names));
+            return;
+        }
+        var target = plugin.target(actor, input.word(1));
+        if (target.getUniqueId().equals(actor.getUniqueId()))
+            throw new IllegalArgumentException("invalid-input");
+        boolean enabled = !plugin.cases().ignores(actor.getUniqueId(), target.getUniqueId());
+        if (enabled && plugin.isStaff(target)) throw new IllegalArgumentException("ignore-staff");
+        plugin.save(
+                actor,
+                "ignore-state",
+                target.getUniqueId(),
+                Boolean.toString(enabled),
+                0,
+                null,
+                () ->
+                        plugin.tell(
+                                actor,
+                                plugin.tr(
+                                        enabled ? "ignored" : "unignored",
+                                        "player",
+                                        Objects.toString(target.getName(), "-"))));
     }
 
     /** Route chat through mute, staff channel and public chat restrictions. */
@@ -151,6 +180,12 @@ public final class StaffChat implements Listener {
         }
         if (plugin.muted(p)) {
             deny(event, "muted");
+            return;
+        }
+        if (plugin.privateGroupChat(p)) {
+            event.setCancelled(true);
+            String message = event.getMessage();
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.sendGroupChat(p, message));
             return;
         }
         if (channel.contains(id)) {
@@ -198,7 +233,6 @@ public final class StaffChat implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         channel.remove(id);
         lastChat.remove(id);
-        ignored.remove(id);
         lastContact.remove(id);
     }
 }

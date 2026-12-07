@@ -1,0 +1,7 @@
+# Connection history uses a local keyed digest. Keep connection.key with private backups.
+staff-alts:
+  enabled: true
+  lookup-days: 30
+  on-banned-alt: alert
+  ban-preset: alt
+  whitelist-ips: []

@@ -26,13 +26,96 @@ muted-blocked-commands: [msg, tell, w, r, reply, me, whisper, mail, group]
 # Nodes granted by a permission manager override internal role grants.
 # Assign local roles with /sg setrank. Each level must be unique.
 roles:
+  tester:
+    level: 1
+    team: special
+    staff: false
+    track: false
+    actions: []
+  builder:
+    level: 2
+    team: special
+    staff: false
+    track: false
+    actions: []
+  jr-helper:
+    level: 3
+    team: helper
+    staff: true
+    track: true
+    actions: []
   helper:
+    level: 4
+    team: helper
+    staff: true
+    track: true
+    actions: [duty, note, group]
+  sr-helper:
+    level: 5
+    team: helper
+    staff: true
+    track: true
+    actions: []
+  jr-mod:
+    level: 6
+    team: mod
+    staff: true
+    track: true
+    actions: []
+  mod:
+    level: 7
+    team: mod
+    staff: true
+    track: true
+    actions: [duty, group]
+  sr-mod:
+    level: 8
+    team: mod
+    staff: true
+    track: true
+    actions: []
+  jr-admin:
+    level: 9
+    team: management
+    staff: true
+    track: true
+    actions: []
+  admin:
     level: 10
-    actions: [menu, duty, requests, resolve, staffchat, stafflist, warn, note, profile, group]
-  moderator:
-    level: 20
-    actions: [menu, duty, requests, resolve, staffchat, stafflist, warn, note, notes,
-              history, mute, unmute, kick, freeze, unfreeze, profile, group, punish]
+    team: management
+    staff: true
+    track: true
+    actions: []
+  sr-admin:
+    level: 11
+    team: management
+    staff: true
+    track: true
+    actions: []
+  head-admin:
+    level: 12
+    team: management
+    staff: true
+    track: true
+    actions: []
+  manager:
+    level: 13
+    team: management
+    staff: true
+    track: true
+    actions: []
+  head-manager:
+    level: 14
+    team: management
+    staff: true
+    track: true
+    actions: []
+  owner:
+    level: 15
+    team: management
+    staff: true
+    track: true
+    actions: [doctor]
 
 punishments:
   default-mode: silent

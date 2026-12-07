@@ -1,10 +1,10 @@
 # WardenMc inventory layouts, labels and lore. Slots are zero-based.
 warden-gui:
-  journal-categories: [logins, chats, commands, actions]
+  journal-categories: [ban, mute, warn, kick, unban, unmute, unwarn, tp, vanish, freeze, invsee, report, appeal, staffwarn, rank, shard, reset, note, chat, broadcast, other, chats, commands, logins]
   menus:
     settings:
-      title: '<gradient:#E8B04A:#F5C542><bold>sᴇᴛᴛɪɴɢs</bold></gradient>'
-      rows: 5
+      title: '<#E8B04A>staff.yml <#4B5D5F>» <#FFFFFF>{path}'
+      rows: 6
       fill: all
       slots: {reload: 31}
       files:

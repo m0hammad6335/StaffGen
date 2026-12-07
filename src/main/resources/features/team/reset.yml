@@ -1,0 +1,17 @@
+# Commands in this file run as console. Use only commands from your installed plugins.
+staff-reset:
+  options:
+    all:
+      icon: TNT
+      name: '<#E84A5F><bold>Reset EVERYTHING</bold>'
+      punishments: true
+      logs: true
+      providers: [level, quests]
+      commands: ['eco set {player} 0', 'skills resetstats {player}']
+    level: {name: '<#5CE1E6>Player level', icon: EXPERIENCE_BOTTLE, providers: [level]}
+    money: {name: '<#F5C542>Money', icon: GOLD_INGOT, commands: ['eco set {player} 0']}
+    coins: {name: '<#F5C542>Coins', icon: SUNFLOWER, commands: ['coins set {player} 0']}
+    skills: {name: '<#C084FC>Skills', icon: ENCHANTED_BOOK, commands: ['skills resetstats {player}']}
+    quests: {name: '<#0FB5AE>Quests and milestones', icon: WRITABLE_BOOK, providers: [quests]}
+    punish: {name: '<#E84A5F>Bans / mutes / warns history', icon: BARRIER, punishments: true}
+    logs: {name: '<#9AA9AB>Chat and command logs', icon: PAPER, logs: true}

@@ -53,6 +53,8 @@ public final class CaseBook implements AutoCloseable {
             Set.of("open", "progress", "done", "rejected");
     private static final String REQUEST_REVIEW = "request-review";
     private static final Set<String> EXCLUSIVE = Set.of("ban", "mute", "freeze", "duty");
+    private static final Set<String> RESETTABLE =
+            Set.of("ban", "mute", "warn", "kick", "unban", "unmute", "unwarn");
     private static final Comparator<Entry> ORDER =
             Comparator.comparingLong(Entry::created).thenComparing(Entry::id);
     private final Map<Key, Entry> active = new ConcurrentHashMap<>();
@@ -60,6 +62,9 @@ public final class CaseBook implements AutoCloseable {
     private final Map<UUID, Entry> entries = new ConcurrentHashMap<>();
     private final Map<UUID, Entry> closures = new ConcurrentHashMap<>();
     private final Map<UUID, Entry> requestReviews = new ConcurrentHashMap<>();
+    private final Map<Key, Entry> accessOverrides = new ConcurrentHashMap<>();
+    private final Map<String, Map<UUID, Entry>> ignoreStates = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> shardBalances = new ConcurrentHashMap<>();
     private final Map<UUID, Queue<Entry>> subjects = new ConcurrentHashMap<>();
     private final Map<String, Queue<Entry>> actors = new ConcurrentHashMap<>();
     private final NavigableSet<Entry> timeline = new ConcurrentSkipListSet<>(ORDER);
@@ -90,6 +95,7 @@ public final class CaseBook implements AutoCloseable {
             store.load(this::insertIndex);
             // Providers do not promise read order. Build the active index after all revocations.
             for (Entry entry : timeline) {
+                indexShards(entry);
                 if (EXCLUSIVE.contains(entry.kind()) && open(entry)) {
                     active.put(new Key(entry.player(), entry.kind()), entry);
                 }
@@ -123,6 +129,42 @@ public final class CaseBook implements AutoCloseable {
             UUID parent = reviewParent(entry);
             if (parent != null) requestReviews.merge(parent, entry, CaseBook::newer);
         }
+        if (entry.kind().equals("access-override")) {
+            String[] fields = entry.reason().split("\\|", 2);
+            if (fields.length == 2 && fields[0].matches("[a-z0-9-]+"))
+                accessOverrides.merge(new Key(entry.player(), fields[0]), entry, CaseBook::newer);
+        }
+        if (entry.kind().equals("ignore-state"))
+            ignoreStates
+                    .computeIfAbsent(entry.actor(), id -> new ConcurrentHashMap<>())
+                    .merge(entry.player(), entry, CaseBook::newer);
+    }
+
+    /** Read a single durable access override without scanning the case history. */
+    public boolean hasAccessOverride(UUID player, String node) {
+        Entry entry = accessOverrides.get(new Key(player, node));
+        return entry != null && entry.reason().endsWith("|true");
+    }
+
+    /** Count the currently assigned overrides shown in the staff access editor. */
+    public long accessOverrideCount(String node) {
+        return accessOverrides.keySet().stream()
+                .filter(key -> key.kind().equals(node) && hasAccessOverride(key.player(), node))
+                .count();
+    }
+
+    /** Read private message ignores from the durable player preference entries. */
+    public Set<UUID> ignoredBy(UUID player) {
+        return ignoreStates.getOrDefault(player.toString(), Map.of()).entrySet().stream()
+                .filter(row -> row.getValue().reason().equals("true"))
+                .map(Map.Entry::getKey)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    /** Check one ignore without building the whole list. */
+    public boolean ignores(UUID sender, UUID target) {
+        Entry entry = ignoreStates.getOrDefault(sender.toString(), Map.of()).get(target);
+        return entry != null && entry.reason().equals("true");
     }
 
     /** Check whether the case is unexpired and has no closing record. */
@@ -131,7 +173,41 @@ public final class CaseBook implements AutoCloseable {
             String status = requestState(entry).status();
             return entry.current() && (status.equals("open") || status.equals("progress"));
         }
-        return entry.current() && !closures.containsKey(entry.id());
+        return entry.current() && !closures.containsKey(entry.id()) && visibleSanction(entry);
+    }
+
+    /** Exclude sanctions that precede an authorized reset while retaining their audit records. */
+    public boolean visibleSanction(Entry entry) {
+        if (!RESETTABLE.contains(entry.kind())) return true;
+        Entry reset = latest.get(new Key(entry.player(), "reset-punishments"));
+        return reset == null || ORDER.compare(entry, reset) > 0;
+    }
+
+    /** Read a staff member's committed shard balance. */
+    public long shards(UUID player) {
+        return shardBalances.getOrDefault(player, 0L);
+    }
+
+    /** Snapshot the balances used by the shard leaderboard. */
+    public Map<UUID, Long> shardBalances() {
+        return Map.copyOf(shardBalances);
+    }
+
+    /** Apply a ledger adjustment in writer order, leaving balances at or above zero. */
+    private void indexShards(Entry entry) {
+        if (!Set.of("shards-adjust", "shards-redeem").contains(entry.kind())) return;
+        long amount = shardAmount(entry);
+        shardBalances.compute(
+                entry.player(),
+                (id, value) -> Math.max(0, Math.addExact(value == null ? 0 : value, amount)));
+    }
+
+    /** Read and bound the signed amount stored with an optional reward label. */
+    private long shardAmount(Entry entry) {
+        long amount = Long.parseLong(entry.reason().split("\\|", 2)[0]);
+        if (amount < -1_000_000_000L || amount > 1_000_000_000L)
+            throw new IllegalArgumentException("Invalid shard adjustment.");
+        return amount;
     }
 
     /** Choose the latest committed change independent of provider load order. */
@@ -190,6 +266,22 @@ public final class CaseBook implements AutoCloseable {
     public List<Entry> forTarget(UUID target) {
         var records = subjects.get(target);
         return records == null ? List.of() : List.copyOf(records);
+    }
+
+    /** Count warnings through one committed insertion without counting later queued warnings. */
+    public int activeWarningsAt(Entry warning) {
+        var records = subjects.get(warning.player());
+        if (records == null) return 0;
+        int active = 0;
+        for (Entry entry : records) {
+            Entry reversal = closures.get(entry.id());
+            if (entry.kind().equals("warn")
+                    && visibleSanction(entry)
+                    && (entry.expires() == 0 || entry.expires() > warning.created())
+                    && (reversal == null || reversal.created() > warning.created())) active++;
+            if (entry.id().equals(warning.id())) return active;
+        }
+        return 0;
     }
 
     /** Read moderation decisions made by one actor. */
@@ -251,6 +343,13 @@ public final class CaseBook implements AutoCloseable {
         Entry existing = entries.get(entry.id());
         if (entry.equals(existing)) return;
         if (existing != null) throw new IllegalStateException("Conflicting case UUID.");
+        if (entry.kind().equals("shards-redeem")) {
+            long amount = shardAmount(entry);
+            if (amount >= 0 || shards(entry.player()) < -amount)
+                throw new IllegalStateException("Insufficient staff shards.");
+        } else if (entry.kind().equals("shards-adjust")) {
+            Math.addExact(shards(entry.player()), shardAmount(entry));
+        }
         if (entry.kind().equals(REQUEST_REVIEW)) {
             UUID parent = reviewParent(entry);
             Entry request = parent == null ? null : entries.get(parent);
@@ -283,6 +382,7 @@ public final class CaseBook implements AutoCloseable {
             }
         }
         insertIndex(entry);
+        indexShards(entry);
         if (EXCLUSIVE.contains(entry.kind()))
             active.put(new Key(entry.player(), entry.kind()), entry);
     }

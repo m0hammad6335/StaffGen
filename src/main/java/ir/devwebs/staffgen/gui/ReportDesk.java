@@ -5,6 +5,7 @@ import ir.devwebs.staffgen.compat.ServerPresentation;
 import ir.devwebs.staffgen.storage.CaseBook;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
 /** Present and review saved player reports, appeals, and help requests. */
 final class ReportDesk {
     private static final List<String> FILTERS =
-            List.of("pending", "all", "open", "progress", "done", "rejected");
+            List.of("open", "progress", "done", "rejected", "all", "pending");
     private static final List<String> STATUSES = List.of("open", "progress", "done", "rejected");
     private static final Pattern CATEGORY =
             Pattern.compile("^\\[([a-z0-9_-]+)(?:/([a-z0-9_-]+))?] (.*)$");
@@ -45,6 +46,7 @@ final class ReportDesk {
         Predicate<CaseBook.Entry> matches =
                 e ->
                         CaseBook.REQUEST_KINDS.contains(e.kind())
+                                && !e.kind().equals("appeal")
                                 && visible(viewer, e)
                                 && matches(e, selection);
         int perPage = Math.max(1, layout.size("reports") - 9);
@@ -143,8 +145,46 @@ final class ReportDesk {
                         () -> menus.run(viewer, details.reporter(), "check"));
             }
         }
+        if (plugin.allowed(viewer, "tp")) {
+            Location origin = origin(entry);
+            if (origin != null)
+                view.button(
+                        layout.slot("report", "tp", 38),
+                        layout.item("buttons.report-tp", null, Map.of()),
+                        "tp",
+                        () -> {
+                            if (!visible(viewer, entry) || !viewer.teleport(origin))
+                                throw new IllegalArgumentException("teleport-failed");
+                            plugin.audit(viewer, "tp report", entry.player());
+                        });
+        }
         layout.bar(viewer, view, "report", "requests", () -> open(viewer, page, filter));
         view.open(viewer);
+    }
+
+    /** Resolve report coordinates only in a currently loaded world. */
+    private Location origin(CaseBook.Entry report) {
+        for (CaseBook.Entry row : plugin.cases().forTarget(report.player())) {
+            if (!row.kind().equals("request-location")
+                    || !row.reason().startsWith(report.id() + "|")) continue;
+            String[] fields = row.reason().split("\\|");
+            if (fields.length != 5) continue;
+            try {
+                var world = Bukkit.getWorld(UUID.fromString(fields[1]));
+                if (world == null) continue;
+                Location location =
+                        new Location(
+                                world,
+                                Double.parseDouble(fields[2]),
+                                Double.parseDouble(fields[3]),
+                                Double.parseDouble(fields[4]));
+                location.checkFinite();
+                return location;
+            } catch (IllegalArgumentException invalid) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /** Publish the new status only after it has been committed to the selected backend. */
@@ -161,6 +201,10 @@ final class ReportDesk {
                 0,
                 null,
                 () -> {
+                    if (status.equals("done")) {
+                        plugin.shards().reviewed(viewer, entry);
+                        plugin.metrics().invite(viewer, entry);
+                    }
                     OfflinePlayer reporter = player(entry.actor());
                     Player online = reporter == null ? null : reporter.getPlayer();
                     if (online != null)
@@ -181,6 +225,7 @@ final class ReportDesk {
 
     /** Keep hidden subjects and reporters out of the report browser. */
     private boolean visible(Player viewer, CaseBook.Entry entry) {
+        if (!plugin.mayReview(viewer, entry)) return false;
         if (!menus.visible(viewer, Bukkit.getOfflinePlayer(entry.player()), "requests"))
             return false;
         OfflinePlayer reporter = player(entry.actor());

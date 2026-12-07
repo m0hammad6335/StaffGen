@@ -64,7 +64,49 @@ public final class StorageContractCheck {
                     "Pagination did not preserve case order");
         }
         checkReportReviews(root, settings, player);
+        checkStaffState(root, settings);
         System.out.println(settings.getString("storage", "yaml") + " storage checks passed.");
+    }
+
+    /** Verify resets and staff state survive provider restarts without permitting an overspend. */
+    private static void checkStaffState(Path root, YamlConfiguration settings) throws Exception {
+        UUID subject = UUID.randomUUID();
+        UUID actor = UUID.randomUUID();
+        long start = System.currentTimeMillis();
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            cases.append(entry(subject, actor, "warn", "sample", start)).join();
+            cases.append(entry(subject, actor, "reset-punishments", "reset", start + 1)).join();
+            cases.append(entry(subject, actor, "shards-adjust", "25", start + 2)).join();
+            cases.append(entry(subject, actor, "shards-redeem", "-20|small", start + 3)).join();
+            cases.append(entry(subject, actor, "access-override", "reports-bug|true", start + 4))
+                    .join();
+            cases.append(entry(subject, actor, "ignore-state", "true", start + 5)).join();
+            require(cases.shards(subject) == 5, "Shards balance did not reflect the redemption");
+            try {
+                cases.append(entry(subject, actor, "shards-redeem", "-20|small", start + 6)).join();
+                throw new AssertionError("Allowed a reward purchase without enough staff shards");
+            } catch (CompletionException expected) {
+                require(cases.shards(subject) == 5, "Failed redemption changed the balance");
+            }
+        }
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            require(cases.shards(subject) == 5, "Shard balance did not survive restart");
+            require(cases.hasAccessOverride(subject, "reports-bug"), "Access grant was lost");
+            require(cases.ignores(actor, subject), "Ignore preference was lost");
+            var warning =
+                    cases.forTarget(subject).stream()
+                            .filter(e -> e.kind().equals("warn"))
+                            .findFirst()
+                            .orElseThrow();
+            require(!cases.open(warning), "Reset warning remained active after restart");
+        }
+    }
+
+    /** Create an isolated ledger entry for one test scenario. */
+    private static CaseBook.Entry entry(
+            UUID subject, UUID actor, String kind, String reason, long created) {
+        return new CaseBook.Entry(
+                UUID.randomUUID(), subject, actor.toString(), kind, reason, created, 0, null);
     }
 
     /** A reopened report keeps all prior decisions across storage restarts. */

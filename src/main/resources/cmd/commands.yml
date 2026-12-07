@@ -12,5 +12,16 @@ aliases:
   starstaff: star
   unstarstaff: unstar
   staffrecord: record
+  v: vanish
+  sm: staffmode
+  mode: staffmode
+  p: punish
+  hist: history
+  perms: access
+  permissions: access
+  rank: setrank
+  r: reply
+  groupchat: group
+  setuplp: setup-lp
 # Override the help line for an action without changing its syntax.
 command-usage: {}

@@ -205,6 +205,21 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                 sender.sendMessage(action + " " + (enabled ? "enabled" : "disabled"));
             }
             case "alts", "cps", "reach" -> {
+                if (action.equals("alts") && plugin instanceof ir.devwebs.staffgen.StaffGen staff) {
+                    if (args.length < 2) throw new IllegalArgumentException("usage");
+                    var target = staff.target(sender, args[1]);
+                    var matches = staff.alts().names(sender, target);
+                    audit(sender, "alts", target.getUniqueId());
+                    staff.tell(
+                            sender,
+                            staff.tr(
+                                    "alt-matches",
+                                    "player",
+                                    target.getName(),
+                                    "matches",
+                                    matches.isEmpty() ? "-" : String.join(", ", matches)));
+                    return;
+                }
                 require(action.equals("alts") ? options.alts() : options.combat());
                 Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;
                 if (target == null || !visible(sender, target))
@@ -233,11 +248,15 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                 throw new IllegalArgumentException("Please wait before reading another log.");
             recentReads.put(p.getUniqueId(), now);
         }
+        var kinds = new HashSet<String>();
+        for (String kind : List.of("audit", "chat", "command", "login"))
+            if (allowed.test(sender, logGate(kind))) kinds.add(kind);
         audit(sender, "logs " + day, null);
         boolean queued =
                 disk(
                         () -> {
-                            var lines = journal.tail(day, category -> true, 20);
+                            var lines =
+                                    journal.tail(day, kinds::contains, null, 20, this::afterReset);
                             if (plugin.isEnabled())
                                 Bukkit.getScheduler()
                                         .runTask(
@@ -249,7 +268,15 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                                                     if (lines.isEmpty())
                                                         sender.sendMessage(
                                                                 "No activity for " + day);
-                                                    else lines.forEach(sender::sendMessage);
+                                                    else
+                                                        for (String line : lines) {
+                                                            var fields = line.split("  ", 4);
+                                                            if (fields.length == 4
+                                                                    && allowed.test(
+                                                                            sender,
+                                                                            logGate(fields[2])))
+                                                                sender.sendMessage(line);
+                                                        }
                                                 });
                         });
         if (!queued) throw new IllegalArgumentException("Journal busy. Try again.");
@@ -260,10 +287,13 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
         playerLog(viewer, target, category, LocalDate.now(Clock.systemUTC()));
     }
 
-    /** Load one day's records and recheck viewer permissions after asynchronous disk I/O. */
-    public void playerLog(
-            Player viewer, org.bukkit.OfflinePlayer target, String category, LocalDate day) {
-        if (!allowed.test(viewer, "logs")) throw new IllegalArgumentException("denied");
+    /** Read one general staff journal category with optional player filtering. */
+    public void staffLog(
+            Player viewer, String category, org.bukkit.OfflinePlayer target, LocalDate day) {
+        if (!(plugin instanceof ir.devwebs.staffgen.StaffGen staff)
+                || !staff.config()
+                        .getStringList("warden-gui.journal-categories")
+                        .contains(category)) throw new IllegalArgumentException("invalid-input");
         String kind =
                 switch (category) {
                     case "chats" -> "chat";
@@ -271,11 +301,59 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                     case "logins" -> "login";
                     default -> "audit";
                 };
+        String permission = logGate(kind);
+        if (!allowed.test(viewer, permission)) throw new IllegalArgumentException("denied");
+        if (!disk(
+                () -> {
+                    var lines =
+                            journal.tail(
+                                    day,
+                                    kind::equals,
+                                    target == null ? null : target.getUniqueId().toString(),
+                                    450,
+                                    fields ->
+                                            afterReset(fields)
+                                                    && (!kind.equals("audit")
+                                                            || category.equals("other")
+                                                            || fields[3].startsWith(
+                                                                    category + " ")));
+                    if (plugin.isEnabled())
+                        Bukkit.getScheduler()
+                                .runTask(
+                                        plugin,
+                                        () -> {
+                                            if (viewer.isOnline()
+                                                    && allowed.test(viewer, permission))
+                                                staff.wardenMenus()
+                                                        .staffLog(
+                                                                viewer, category, target, day,
+                                                                lines, 1);
+                                        });
+                })) throw new IllegalArgumentException("Journal busy. Try again.");
+    }
+
+    /** Load one day's records and recheck viewer permissions after asynchronous disk I/O. */
+    public void playerLog(
+            Player viewer, org.bukkit.OfflinePlayer target, String category, LocalDate day) {
+        String kind =
+                switch (category) {
+                    case "chats" -> "chat";
+                    case "commands" -> "command";
+                    case "logins" -> "login";
+                    default -> "audit";
+                };
+        String permission = logGate(kind);
+        if (!allowed.test(viewer, permission)) throw new IllegalArgumentException("denied");
         audit(viewer, "logs " + kind + " " + day, target.getUniqueId());
         if (!disk(
                 () -> {
                     var lines =
-                            journal.tail(day, kind::equals, target.getUniqueId().toString(), 45);
+                            journal.tail(
+                                    day,
+                                    kind::equals,
+                                    target.getUniqueId().toString(),
+                                    45,
+                                    this::afterReset);
                     if (plugin.isEnabled())
                         Bukkit.getScheduler()
                                 .runTask(
@@ -283,7 +361,7 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                                         () -> {
                                             Player online = target.getPlayer();
                                             if (viewer.isOnline()
-                                                    && allowed.test(viewer, "logs")
+                                                    && allowed.test(viewer, permission)
                                                     && (online == null || viewer.canSee(online))
                                                     && plugin
                                                             instanceof
@@ -294,6 +372,31 @@ public final class ActivityMonitor implements Listener, AutoCloseable {
                                                                 lines);
                                         });
                 })) throw new IllegalArgumentException("Journal busy. Try again.");
+    }
+
+    /** Keep chat, command, login and staff action logs behind separate rank gates. */
+    private static String logGate(String kind) {
+        return switch (kind) {
+            case "chat" -> "logs.chats";
+            case "command" -> "logs.commands";
+            case "login" -> "logs.logins";
+            default -> "logs";
+        };
+    }
+
+    /** Suppress entries from before an authorized journal reset without deleting audit files. */
+    private boolean afterReset(String[] fields) {
+        if (!(plugin instanceof ir.devwebs.staffgen.StaffGen staff)
+                || !Set.of("chat", "command").contains(fields[2])) return true;
+        try {
+            long created = java.time.Instant.parse(fields[0]).toEpochMilli();
+            return staff.cases()
+                    .latest(UUID.fromString(fields[1]), "reset-logs")
+                    .map(caseEntry -> created > caseEntry.created())
+                    .orElse(true);
+        } catch (IllegalArgumentException | java.time.format.DateTimeParseException invalid) {
+            return false;
+        }
     }
 
     /** Find visible online accounts sharing the target's address. */

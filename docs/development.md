@@ -38,6 +38,8 @@ A Java plugin can register an `EnderChestProvider` through Bukkit's `ServicesMan
 
 ## WardenMc behavior comparison
 
+The [baseline staff parity audit](wardenmc-parity-audit.md) maps the original commands, menus, role model and background behavior. The [implementation and migration notes](wardenmc-implementation.md) describe what changed since that baseline.
+
 | Skript flow | StaffGen |
 | --- | --- |
 | `/wban`, `/wmute` with a target and no duration | `/sg ban` and `/sg mute` open the four-row preset selector, collect a custom reason when required, then open the Silent/Public menu. |

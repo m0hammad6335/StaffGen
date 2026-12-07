@@ -1,0 +1,97 @@
+# In-game notices, sanction screens and their original formatting.
+warden-sanction-messages:
+  you-mute:
+  - ''
+  - ' <gradient:#F5C542:#E8B04A><bold>ʏᴏᴜ ᴡᴇʀᴇ ᴍᴜᴛᴇᴅ</bold></gradient>'
+  - ' <#4B5D5F>▸ <#9AA9AB>Reason: <#FFFFFF>{reason}'
+  - ' <#4B5D5F>▸ <#9AA9AB>Time: <#F5C542>{time} <#4B5D5F>• <#9AA9AB>by <#5CE1E6>{staff}'
+  - ' <#4B5D5F>▸ <#9AA9AB>Not fair? <#5CE1E6>/sg appeal <text>'
+  - ''
+  you-warn:
+  - ''
+  - ' <gradient:#E8B04A:#E84A5F><bold>ᴡᴀʀɴɪɴɢ #{num}</bold></gradient>'
+  - ' <#4B5D5F>▸ <#9AA9AB>Reason: <#FFFFFF>{reason}'
+  - ' <#4B5D5F>▸ <#9AA9AB>by <#5CE1E6>{staff}'
+  - ''
+  you-unmute:
+  - '{mprefix}<#3DDC84>✔ <#9AA9AB>You are not muted any more.'
+  you-unban:
+  - ''
+  you-unwarn:
+  - '{mprefix}<#3DDC84>✔ <#9AA9AB>Your warn <#5CE1E6>#{id} <#9AA9AB>was removed.'
+  you-unkick:
+  - ''
+  you-kick:
+  - ''
+  you-are-muted: '{mprefix}<#E84A5F>✖ <#9AA9AB>You are muted. <#4B5D5F>({time})'
+  ban-screen:
+  - <gradient:#0B5754:#0FB5AE:#5CE1E6><bold>STAFFGEN</bold></gradient>
+  - ''
+  - <gradient:#E84A5F:#B3001B><bold>ʏᴏᴜ ᴀʀᴇ ʙᴀɴɴᴇᴅ</bold></gradient>
+  - ''
+  - '<#9AA9AB>Reason: <#FFFFFF>{reason}'
+  - '<#9AA9AB>Time left: <#F5C542>{time}'
+  - '<#9AA9AB>By: <#5CE1E6>{staff} <#4B5D5F>• {date}'
+  - ''
+  - '<#4B5D5F>ID #{id}'
+  kick-screen:
+  - <gradient:#0B5754:#0FB5AE:#5CE1E6><bold>STAFFGEN</bold></gradient>
+  - ''
+  - <gradient:#C084FC:#8A3FFC><bold>ʏᴏᴜ ᴡᴇʀᴇ ᴋɪᴄᴋᴇᴅ</bold></gradient>
+  - ''
+  - '<#9AA9AB>Reason: <#FFFFFF>{reason}'
+  - '<#9AA9AB>By: <#5CE1E6>{staff}'
+  # ---- punish: everybody (public)
+  public-ban:
+  - ''
+  - ' <gradient:#E84A5F:#B3001B><bold>⚔ ʙᴀɴ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+    <#9AA9AB>was banned'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason} <#4B5D5F>• <#F5C542>{time}'
+  - ''
+  public-mute:
+  - ''
+  - ' <gradient:#F5C542:#E8B04A><bold>🔇 ᴍᴜᴛᴇ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+    <#9AA9AB>was muted'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason} <#4B5D5F>• <#F5C542>{time}'
+  - ''
+  public-warn:
+  - ''
+  - ' <gradient:#E8B04A:#E84A5F><bold>⚠ ᴡᴀʀɴ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+    <#9AA9AB>got a warning'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason}'
+  - ''
+  public-kick:
+  - ''
+  - ' <gradient:#C084FC:#8A3FFC><bold>✈ ᴋɪᴄᴋ</bold></gradient> <#4B5D5F>┃ <#FFFFFF>{player}
+    <#9AA9AB>was kicked'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason}'
+  - ''
+  # ---- punish: the staff
+  staff-ban:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <gradient:#E84A5F:#B3001B><bold>ʙᴀɴ</bold></gradient>
+    <#4B5D5F>• {mode}'
+  - ' <#4B5D5F>▸ <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} {rank}'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason} <#4B5D5F>• <#F5C542>{time} <#4B5D5F>• #{num}'
+  staff-mute:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <gradient:#F5C542:#E8B04A><bold>ᴍᴜᴛᴇ</bold></gradient>
+    <#4B5D5F>• {mode}'
+  - ' <#4B5D5F>▸ <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} {rank}'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason} <#4B5D5F>• <#F5C542>{time} <#4B5D5F>• #{num}'
+  staff-warn:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <gradient:#E8B04A:#E84A5F><bold>ᴡᴀʀɴ</bold></gradient>
+    <#4B5D5F>• {mode}'
+  - ' <#4B5D5F>▸ <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} {rank}'
+  - ' <#4B5D5F>▸ <#9AA9AB>{reason} <#4B5D5F>• #{num}'
+  staff-kick:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <gradient:#C084FC:#8A3FFC><bold>ᴋɪᴄᴋ</bold></gradient>
+    <#4B5D5F>• {mode}'
+  - ' <#4B5D5F>▸ <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} {rank} <#4B5D5F>• <#9AA9AB>{reason}'
+  staff-unban:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <#3DDC84><bold>ᴜɴʙᴀɴ</bold>
+    <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} <#9AA9AB>{reason}'
+  staff-unmute:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <#3DDC84><bold>ᴜɴᴍᴜᴛᴇ</bold>
+    <#FFFFFF>{player} <#4B5D5F>← <#5CE1E6>{staff} <#9AA9AB>{reason}'
+  staff-unwarn:
+  - ' <gradient:#0B5754:#0FB5AE><bold>sᴛᴀғғ</bold></gradient> <#4B5D5F>┃ <#3DDC84><bold>ᴜɴᴡᴀʀɴ</bold>
+    <#FFFFFF>{player} #{id} <#4B5D5F>← <#5CE1E6>{staff}'

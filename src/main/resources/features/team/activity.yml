@@ -1,0 +1,14 @@
+# Staff activity counts time from periodic checks of movement and commands.
+staff-metrics:
+  enabled: true
+  afk-minutes: 8
+  afk-action-minutes: 10
+  afk-commands: []
+  reviews: true
+  low-review-alert: 2
+  weekly:
+    enabled: true
+    types: [actions, time]
+    rewards:
+      actions: []
+      time: []

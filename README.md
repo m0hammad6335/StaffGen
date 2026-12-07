@@ -19,7 +19,7 @@ A player submits /sg report Alex Repeated spam. Staff open /sg requests and insp
 
 YAML is the default backend. Place approved JDBC driver JARs in the private drivers directory when configuring an SQL backend. Database credentials and live player files belong outside Git. Back up both settings and data before switching providers. An empty destination appears as an empty server until records have been migrated. The legacy case importer supports preview before applying changes.
 
-Activity and inspection controls have separate configuration files. Logins, chat recording, command observation and offline inventory snapshots are optional. Offline views use an optional read-only copy taken at logout. Inventory history records join, quit and periodic snapshots by default and opens via /invhistory. Audit and staff communication commands are described in [Activity and staff communication](docs/activity.md).
+Activity and inspection controls have separate configuration files. Logins, chat recording and command observation are optional. Inventory history records join, quit and periodic snapshots by default and opens via /invhistory. Live inventory editing and Paper 1.21.4 offline editing use separate staff permissions. See [Activity and staff communication](docs/activity.md) for logging and observation controls.
 
 ### Building
 
@@ -30,6 +30,8 @@ See [Developer guide and WardenMc comparison](docs/development.md) for the sourc
 ## Operator reference
 
 - [Commands and permissions](docs/commands.md)
+- [WardenMC staff parity audit](docs/wardenmc-parity-audit.md)
+- [WardenMC implementation and migration](docs/wardenmc-implementation.md)
 - [Storage setup, supported providers and migration](docs/storage.md)
 - [Activity logging and staff communication](docs/activity.md)
 

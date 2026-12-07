@@ -1,0 +1,6 @@
+# Reward delivery uses a command provided by the server's economy plugin.
+staff-shards:
+  awards: {ban: 3, mute: 2, warn: 1, kick: 1, report: 2, appeal: 1, staff-warned: 10}
+  rewards:
+    money-small: {name: '<#F5C542>5,000$', icon: GOLD_INGOT, cost: 20, command: 'eco give {player} 5000'}
+    money-big: {name: '<#F5C542>25,000$', icon: GOLD_BLOCK, cost: 80, command: 'eco give {player} 25000'}

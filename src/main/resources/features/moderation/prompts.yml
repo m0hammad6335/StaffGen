@@ -3,6 +3,10 @@ warden-prompts:
   timeout-seconds: 30
   player: '<#9AA9AB>Type the <#5CE1E6>name <#9AA9AB>of the player <#4B5D5F>(online or offline)<#9AA9AB>.'
   reason: '<#9AA9AB>Type the <#5CE1E6>reason<#9AA9AB>.'
+  evidence: '<#9AA9AB>Type a link or note to attach as evidence.'
+  review-comment: '<#9AA9AB>Type an optional comment for your rating.'
+  config-value: '<#9AA9AB>Type the new value. Separate text list entries with |.'
+  reset-confirm: '<#E84A5F>Type <#FFFFFF>confirm <#E84A5F>to apply the selected reset.'
   case-id: '<#9AA9AB>Type the <#5CE1E6>case ID <#9AA9AB>or enter cancel.'
   note: '<#9AA9AB>Type the note.'
   rank: '<#9AA9AB>Type the staff rank.'

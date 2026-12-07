@@ -24,7 +24,8 @@ final class WardenLayout {
 
     /** Resolve a menu, button or control section from the original layout. */
     ConfigurationSection section(String path) {
-        return plugin.config().getConfigurationSection("warden-gui." + path);
+        return plugin.config()
+                .getConfigurationSection(path.isEmpty() ? "warden-gui" : "warden-gui." + path);
     }
 
     /** Look up the configured staff vocabulary, with a fallback for older configs. */

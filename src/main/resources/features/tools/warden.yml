@@ -1,5 +1,8 @@
 # Original Staff Mode item slots, names, lore and options.
 warden-tools:
+  inventory:
+    edit-requires-op: true
+    native-offline: true
   staffmode:
     enabled: true
     gamemode: SURVIVAL

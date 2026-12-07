@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -38,15 +39,41 @@ public final class PresetPolicy {
         return value;
     }
 
+    /** Match the original bare ID, duration or label, as well as an explicit StaffGen ID. */
+    public ConfigurationSection resolve(String kind, String token) {
+        if (token.startsWith("@")) return get(kind, token.substring(1).toLowerCase(Locale.ROOT));
+        ConfigurationSection catalog = list(kind);
+        if (catalog == null) return null;
+        String key = token.toLowerCase(Locale.ROOT);
+        if (key.matches("[a-z0-9_-]+")) {
+            var exact = catalog.getConfigurationSection(key);
+            if (exact != null) return exact;
+        }
+        for (String id : catalog.getKeys(false)) {
+            var preset = catalog.getConfigurationSection(id);
+            if (preset == null) continue;
+            if (preset.getString("time", "").equalsIgnoreCase(token)) return preset;
+        }
+        for (String id : catalog.getKeys(false)) {
+            var preset = catalog.getConfigurationSection(id);
+            if (preset != null && preset.getString("name", "").equalsIgnoreCase(token))
+                return preset;
+        }
+        return null;
+    }
+
     /** Map an original access rank to a configured StaffGen rank threshold. */
     public boolean allowed(CommandSender sender, ConfigurationSection preset) {
         String rank = preset.getString("rank", "");
         if (rank.isEmpty()) return true;
         int level =
-                plugin.config()
+                plugin.roles()
                         .getInt(
-                                "warden-policy.minimum-preset-levels." + rank,
-                                plugin.roles().getInt(rank + ".level", Integer.MAX_VALUE));
+                                rank + ".level",
+                                plugin.config()
+                                        .getInt(
+                                                "warden-policy.minimum-preset-levels." + rank,
+                                                Integer.MAX_VALUE));
         return plugin.rank(sender) >= level;
     }
 
@@ -75,6 +102,7 @@ public final class PresetPolicy {
                         entry ->
                                 entry.player().equals(player)
                                         && entry.kind().equals(kind)
+                                        && plugin.cases().visibleSanction(entry)
                                         && Objects.equals(entry.reason(), reason)
                                         && plugin.cases().closure(entry.id()) == null);
     }

@@ -126,7 +126,16 @@ warden-policy:
         name: '{reason}'
         ask-reason: true
 
-  # console commands when a player reaches this many ACTIVE warns ({player})
+  # Apply the original policy at these exact active warning counts.
+  warn-actions:
+    '3': {kind: mute, preset: warns}
+    '5': {kind: ban, preset: warns}
+  appeals-per-day: 1
+  undo: {others-rank: sr-mod, default-reason: Undone}
+  notes:
+    join-alert: true
+    default-tag: info
+    tags: {info: '<#5CE1E6>Info', warn: '<#F5C542>Warn', sus: '<#E84A5F>Suspicious'}
   double-on-repeat: true
   max-time: 365d
   # Map a WardenMc preset minimum rank to an actual StaffGen role level.

@@ -8,6 +8,7 @@ import ir.devwebs.staffgen.integration.EnderChestProvider;
 import ir.devwebs.staffgen.storage.CaseBook;
 
 import org.bukkit.*;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
@@ -36,12 +37,23 @@ public final class StaffTools implements Listener, AutoCloseable {
                     "stafflist");
     private final StaffGen plugin;
     private final CaseBook book;
+    private final LiveInventories inventories;
     private final Set<UUID> hidden = new HashSet<>();
+    private final Map<UUID, VisibilityState> savedVisibility = new HashMap<>();
+
+    private record VisibilityState(
+            boolean sleeping, boolean collisions, boolean silent, boolean pickup) {}
 
     /** Use the committed case ledger to enforce freeze and duty restrictions. */
     public StaffTools(StaffGen plugin, CaseBook book) {
         this.plugin = plugin;
         this.book = book;
+        inventories = new LiveInventories(plugin);
+    }
+
+    /** Register native inventory monitoring with the ordinary staff tool listeners. */
+    public Listener inventoryListener() {
+        return inventories;
     }
 
     /** Dispatch inventory inspection, staff duty, vanish and movement commands. */
@@ -61,6 +73,10 @@ public final class StaffTools implements Listener, AutoCloseable {
                     in.sender(), names.isEmpty() ? plugin.tr("empty") : String.join(", ", names));
             return;
         }
+        if (in.action().equals("vanish")) {
+            vanish(in);
+            return;
+        }
         Player viewer = in.player();
         switch (in.action()) {
             case "duty" -> {
@@ -76,12 +92,6 @@ public final class StaffTools implements Listener, AutoCloseable {
                                 plugin.tell(
                                         viewer,
                                         plugin.tr(prior.isPresent() ? "duty-off" : "duty-on")));
-            }
-            case "vanish" -> {
-                boolean enabled = !isVanished(viewer);
-                setVanished(viewer, enabled);
-                plugin.audit(viewer, in.action(), viewer.getUniqueId());
-                plugin.tell(viewer, plugin.tr(enabled ? "vanish-on" : "vanish-off"));
             }
             case "rtp" -> {
                 var candidates =
@@ -116,22 +126,34 @@ public final class StaffTools implements Listener, AutoCloseable {
                 }
                 plugin.protect(viewer, offline);
                 Player target = offline.getPlayer();
+                if (in.action().equals("tp") && in.words().length > 2) {
+                    if (!plugin.allowed(viewer, "tphere"))
+                        throw new IllegalArgumentException("denied");
+                    OfflinePlayer destination = plugin.target(viewer, in.word(2));
+                    if (target == null || destination.getPlayer() == null)
+                        throw new IllegalArgumentException("unknown-online");
+                    teleport(target, destination.getPlayer());
+                    plugin.audit(viewer, "tp", target.getUniqueId());
+                    return;
+                }
+                if (target == null && in.action().equals("tp")) {
+                    Location last = offline.getLocation();
+                    if (last == null || last.getWorld() == null)
+                        throw new IllegalArgumentException("unknown-online");
+                    if (!viewer.teleport(last))
+                        throw new IllegalArgumentException("teleport-failed");
+                    plugin.audit(viewer, "tp last location", offline.getUniqueId());
+                    return;
+                }
                 if (target == null) throw new IllegalArgumentException("unknown-online");
                 switch (in.action()) {
                     case "tp" -> teleport(viewer, target);
                     case "tphere" -> teleport(target, viewer);
                     case "invsee" ->
-                            StaffMenu.inspect(
-                                    viewer,
-                                    target.getInventory(),
-                                    plugin.tr("inventory", "player", target.getName()),
-                                    () -> canInspect(viewer, target, "invsee"));
+                            inventories.open(viewer, target, "invsee", target.getInventory());
                     case "endersee" ->
-                            StaffMenu.inspect(
-                                    viewer,
-                                    EnderChestProvider.resolve(target),
-                                    plugin.tr("enderchest", "player", target.getName()),
-                                    () -> canInspect(viewer, target, "endersee"));
+                            inventories.open(
+                                    viewer, target, "endersee", EnderChestProvider.resolve(target));
                     case "inspect" ->
                             plugin.tell(
                                     viewer,
@@ -153,16 +175,6 @@ public final class StaffTools implements Listener, AutoCloseable {
         }
     }
 
-    /** Recheck a read-only live inventory view after a rank or visibility change. */
-    private boolean canInspect(Player viewer, Player target, String action) {
-        return viewer.isOnline()
-                && target.isOnline()
-                && viewer.canSee(target)
-                && plugin.allowed(viewer, action)
-                && !target.hasPermission("staffgen.protected")
-                && plugin.rank(viewer) >= plugin.rank(target);
-    }
-
     /** Move the player to the destination or report the server's rejection. */
     private void teleport(Player player, Player destination) {
         if (!player.teleport(destination)) throw new IllegalArgumentException("teleport-failed");
@@ -173,19 +185,131 @@ public final class StaffTools implements Listener, AutoCloseable {
         return hidden.contains(player.getUniqueId());
     }
 
+    /** Dispatch self, target, list, status and bulk vanish operations. */
+    private void vanish(CommandInput in) {
+        CommandSender sender = in.sender();
+        String selection = in.words().length > 1 ? in.word(1).toLowerCase(Locale.ROOT) : "";
+        if (selection.equals("list")) {
+            String names =
+                    String.join(
+                            ", ",
+                            Bukkit.getOnlinePlayers().stream()
+                                    .filter(this::isVanished)
+                                    .filter(
+                                            target ->
+                                                    !(sender instanceof Player p)
+                                                            || maySeeVanished(p, target))
+                                    .map(Player::getName)
+                                    .sorted()
+                                    .toList());
+            plugin.tell(sender, plugin.tr("vanish-list", "players", names.isEmpty() ? "-" : names));
+            return;
+        }
+        if (selection.equals("check")) {
+            Player target = plugin.target(sender, in.word(2)).getPlayer();
+            if (target == null) throw new IllegalArgumentException("unknown-online");
+            plugin.tell(
+                    sender,
+                    plugin.tr(
+                            "vanish-status",
+                            "player",
+                            target.getName(),
+                            "status",
+                            isVanished(target) ? "on" : "off"));
+            return;
+        }
+        if (Set.of("onall", "offall").contains(selection)) {
+            if (!plugin.allowed(sender, "vanish.others"))
+                throw new IllegalArgumentException("denied");
+            for (Player target : Bukkit.getOnlinePlayers()) {
+                if (sender instanceof Player viewer && !viewer.canSee(target)) continue;
+                if (!canChangeVanish(sender, target)) continue;
+                saveVanish(sender, target, selection.equals("onall"));
+            }
+            return;
+        }
+        boolean force = Set.of("on", "off").contains(selection);
+        boolean self = selection.isEmpty() || force && in.words().length == 2;
+        Player target =
+                self ? in.player() : plugin.target(sender, in.word(force ? 2 : 1)).getPlayer();
+        if (target == null) throw new IllegalArgumentException("unknown-online");
+        if (!self && (!plugin.allowed(sender, "vanish.others") || !canChangeVanish(sender, target)))
+            throw new IllegalArgumentException("denied");
+        saveVanish(sender, target, force ? selection.equals("on") : !isVanished(target));
+    }
+
+    /** Check the same rank limit before toggling someone else's vanish. */
+    private boolean canChangeVanish(CommandSender sender, Player target) {
+        try {
+            plugin.protect(sender, target);
+            return true;
+        } catch (IllegalArgumentException denied) {
+            return false;
+        }
+    }
+
+    /** Commit vanish separately from temporary Staff Mode visibility. */
+    private void saveVanish(CommandSender sender, Player target, boolean enabled) {
+        plugin.save(
+                sender,
+                "vanish-state",
+                target.getUniqueId(),
+                enabled ? "on" : "off",
+                0,
+                null,
+                () -> {
+                    if (target.isOnline()) {
+                        setVanished(target, enabled);
+                        plugin.tell(target, plugin.tr(enabled ? "vanish-on" : "vanish-off"));
+                    }
+                    plugin.audit(
+                            sender, "vanish " + (enabled ? "on" : "off"), target.getUniqueId());
+                });
+    }
+
     /** Apply or remove the same visibility state used by normal vanish commands. */
     public void setVanished(Player player, boolean value) {
-        if (value) hidden.add(player.getUniqueId());
-        else hidden.remove(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        if (value && hidden.add(id)) {
+            savedVisibility.put(
+                    id,
+                    new VisibilityState(
+                            player.isSleepingIgnored(),
+                            player.isCollidable(),
+                            player.isSilent(),
+                            player.getCanPickupItems()));
+            player.setSleepingIgnored(true);
+            player.setCollidable(false);
+            player.setSilent(true);
+            player.setCanPickupItems(false);
+            player.setMetadata(
+                    "vanished", new org.bukkit.metadata.FixedMetadataValue(plugin, true));
+        } else if (!value && hidden.remove(id)) {
+            VisibilityState prior = savedVisibility.remove(id);
+            if (prior != null) {
+                player.setSleepingIgnored(prior.sleeping());
+                player.setCollidable(prior.collisions());
+                player.setSilent(prior.silent());
+                player.setCanPickupItems(prior.pickup());
+            }
+            player.removeMetadata("vanished", plugin);
+        }
         for (Player observer : Bukkit.getOnlinePlayers()) visibility(observer, player);
     }
 
     /** Apply the current vanish state for this viewer and target. */
     private void visibility(Player observer, Player target) {
         if (observer.equals(target)) return;
-        if (hidden.contains(target.getUniqueId()) && !plugin.allowed(observer, "vanish.see"))
+        if (hidden.contains(target.getUniqueId()) && !maySeeVanished(observer, target))
             ServerPresentation.hide(plugin, observer, target);
         else ServerPresentation.show(plugin, observer, target);
+    }
+
+    /** A vanish observer must have access and a high enough staff rank. */
+    private boolean maySeeVanished(Player viewer, Player target) {
+        return viewer.equals(target)
+                || plugin.allowed(viewer, "vanish.see")
+                        && plugin.rank(viewer) >= plugin.rank(target);
     }
 
     /** Look up the player's current freeze case. */
@@ -201,6 +325,14 @@ public final class StaffTools implements Listener, AutoCloseable {
     /** Restore event-specific player state when this session starts. */
     @EventHandler
     public void join(PlayerJoinEvent e) {
+        Player viewer = e.getPlayer();
+        if (plugin.allowed(viewer, "vanish")
+                && book.latest(viewer.getUniqueId(), "vanish-state")
+                        .map(state -> state.reason().equals("on"))
+                        .orElse(false)) {
+            setVanished(viewer, true);
+            e.setJoinMessage(null);
+        }
         for (UUID id : hidden) {
             Player target = Bukkit.getPlayer(id);
             if (target != null) visibility(e.getPlayer(), target);
@@ -255,22 +387,42 @@ public final class StaffTools implements Listener, AutoCloseable {
     public void quit(PlayerQuitEvent event) {
         Player leaving = event.getPlayer();
         UUID playerId = leaving.getUniqueId();
-        if (plugin.config().getBoolean("freeze-ban-on-quit")
-                && frozen(leaving)
+        if (frozen(leaving)
                 && !leaving.hasPermission("staffgen.protected")
                 && book.active(playerId, "ban").isEmpty()) {
-            plugin.save(
-                    Bukkit.getConsoleSender(),
-                    "ban",
-                    playerId,
-                    plugin.config().getString("freeze-quit-reason", "Left while frozen"),
-                    0,
-                    null,
-                    null);
+            freezeQuit(leaving);
         }
-        if (hidden.remove(leaving.getUniqueId())) {
-            for (Player viewer : Bukkit.getOnlinePlayers())
-                ServerPresentation.show(plugin, viewer, leaving);
+        if (isVanished(leaving)) {
+            event.setQuitMessage(null);
+            setVanished(leaving, false);
+        }
+    }
+
+    /** Apply the configured frozen-quit preset, notice or server integration. */
+    private void freezeQuit(Player player) {
+        String action = plugin.config().getString("warden-tools.freeze.quit-action", "ban");
+        switch (action) {
+            case "ban" -> {
+                String preset =
+                        plugin.config().getString("warden-tools.freeze.quit-preset", "frozen-quit");
+                String mode = plugin.config().getString("warden-tools.freeze.quit-mode", "silent");
+                plugin.execute(
+                        Bukkit.getConsoleSender(), "ban", player.getName(), "@" + preset, mode);
+            }
+            case "alert" -> {
+                for (Player staff : Bukkit.getOnlinePlayers())
+                    if (plugin.allowed(staff, "freeze") && staff.canSee(player))
+                        plugin.tell(
+                                staff, plugin.tr("freeze-quit-alert", "player", player.getName()));
+            }
+            case "command" -> {
+                String command = plugin.config().getString("warden-tools.freeze.quit-command", "");
+                if (!command.isBlank())
+                    Bukkit.dispatchCommand(
+                            Bukkit.getConsoleSender(),
+                            command.replace("{player}", player.getName()));
+            }
+            default -> {}
         }
     }
 
@@ -366,12 +518,19 @@ public final class StaffTools implements Listener, AutoCloseable {
     /** Release the resources owned by this component at shutdown. */
     @Override
     public void close() {
-        for (UUID id : hidden) {
+        inventories.shutdown();
+        for (UUID id : List.copyOf(hidden)) {
             Player target = Bukkit.getPlayer(id);
-            if (target != null)
-                for (Player viewer : Bukkit.getOnlinePlayers())
-                    ServerPresentation.show(plugin, viewer, target);
+            if (target != null) setVanished(target, false);
         }
         hidden.clear();
+        savedVisibility.clear();
+    }
+
+    /** Prevent mobs from acquiring vanished staff as a target. */
+    @EventHandler(ignoreCancelled = true)
+    public void target(EntityTargetEvent event) {
+        if (event.getTarget() instanceof Player player && isVanished(player))
+            event.setCancelled(true);
     }
 }

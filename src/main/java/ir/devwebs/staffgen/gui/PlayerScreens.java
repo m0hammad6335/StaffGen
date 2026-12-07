@@ -75,8 +75,15 @@ final class PlayerScreens {
                     };
             int slot = button.getInt("slot", -1);
             var icon = layout.item("buttons.insp-" + id, null, labels, data);
-            if (plugin.allowed(viewer, permission))
-                view.button(slot, icon, permission, () -> inspectClick(viewer, player, action));
+            if (plugin.allowedButton(viewer, "inspect", id, permission))
+                view.button(
+                        slot,
+                        icon,
+                        permission,
+                        () -> {
+                            if (plugin.allowedButton(viewer, "inspect", id, permission))
+                                inspectClick(viewer, player, action);
+                        });
             else view.item(slot, layout.locked(icon, button.getString("node", permission)));
         }
         layout.bar(viewer, view, "inspect", "inspect", () -> menus.main(viewer));
@@ -88,7 +95,9 @@ final class PlayerScreens {
         return target.isOnline()
                 && menus.visible(viewer, target, "inspect")
                 && !target.hasPermission("staffgen.protected")
-                && plugin.rank(viewer) >= plugin.rank(target);
+                && (viewer.equals(target)
+                        || !plugin.isStaff(target)
+                        || plugin.rank(viewer) > plugin.rank(target));
     }
 
     /** Display storage, hotbar, armor and offhand in the same order as the Skript. */
@@ -125,11 +134,10 @@ final class PlayerScreens {
 
     /** Show the same staff statistics cards and head used in WardenMc. */
     void profile(Player viewer, OfflinePlayer target) {
+        if (!canProfile(viewer, target)) throw new IllegalArgumentException("denied");
         var labels = menus.targetLabels(target);
         var fields = staffFields(target, viewer);
-        var view =
-                layout.view(
-                        "profile", () -> menus.visible(viewer, target, "profile"), labels, fields);
+        var view = layout.view("profile", () -> canProfile(viewer, target), labels, fields);
         view.item(
                 layout.slot("profile", "head", 4),
                 layout.head("buttons.profile-head", target, labels, fields));
@@ -143,17 +151,24 @@ final class PlayerScreens {
         view.open(viewer);
     }
 
+    /** Apply the same management requirement from profile menus and typed commands. */
+    private boolean canProfile(Player viewer, OfflinePlayer target) {
+        return menus.visible(viewer, target, "profile")
+                && (viewer.getUniqueId().equals(target.getUniqueId())
+                        || plugin.allowed(viewer, "profile.others"));
+    }
+
     /** Combine external online ranks with saved local assignments and respect vanish. */
     List<OfflinePlayer> staffMembers(Player viewer) {
         Map<UUID, OfflinePlayer> members = new LinkedHashMap<>();
         for (CaseBook.Entry entry : plugin.cases().latestOfKind("rank")) {
-            if (entry.reason().equals("none")) continue;
             var target = Bukkit.getOfflinePlayer(entry.player());
+            if (!plugin.isStaff(target)) continue;
             if (target.getPlayer() == null || viewer.canSee(target.getPlayer()))
                 members.put(entry.player(), target);
         }
         for (Player online : Bukkit.getOnlinePlayers()) {
-            if (plugin.rank(online) > 0 && viewer.canSee(online))
+            if (plugin.isStaff(online) && viewer.canSee(online))
                 members.put(online.getUniqueId(), online);
         }
         return members.values().stream()
@@ -271,13 +286,12 @@ final class PlayerScreens {
         var slots = layout.section("menus.ranks").getIntegerList("list-slots");
         var roles = new ArrayList<>(plugin.roles().getKeys(false));
         roles.sort(Comparator.comparingInt(role -> plugin.roles().getInt(role + ".level")));
-        roles.add("none");
         String selected = plugin.role(target.getUniqueId());
         for (int i = 0; i < Math.min(slots.size(), roles.size()); i++) {
             String role = roles.get(i);
             boolean permitted =
-                    target.getPlayer() != null
-                            && !target.getPlayer().hasPermission("staffgen.protected")
+                    (target.getPlayer() == null
+                                    || !target.getPlayer().hasPermission("staffgen.protected"))
                             && !target.getUniqueId().equals(viewer.getUniqueId())
                             && plugin.targetRank(target) < plugin.rank(viewer)
                             && plugin.roles().getInt(role + ".level") < plugin.rank(viewer)
@@ -286,9 +300,7 @@ final class PlayerScreens {
             String style =
                     role.equals(selected)
                             ? "rank-entry-now"
-                            : !permitted
-                                    ? "rank-entry-locked"
-                                    : role.equals("none") ? "rank-remove" : "rank-entry";
+                            : !permitted ? "rank-entry-locked" : "rank-entry";
             var icon =
                     layout.item(
                             "buttons." + style,
@@ -308,54 +320,21 @@ final class PlayerScreens {
                         () -> menus.run(viewer, target, "setrank", role));
             else view.item(slots.get(i), icon);
         }
+        view.clickButton(
+                layout.size("ranks") - 5,
+                layout.item(
+                        "buttons.rank-remove",
+                        null,
+                        Map.of(),
+                        "player",
+                        Objects.toString(target.getName(), "-")),
+                "setrank",
+                click -> {
+                    if (!click.isShiftClick())
+                        throw new IllegalArgumentException("reset-shift-confirm");
+                    menus.run(viewer, target, "setrank", "none");
+                });
         layout.bar(viewer, view, "ranks", "setrank", () -> menus.main(viewer));
-        view.open(viewer);
-    }
-
-    /** Browse live rank-to-action assignments without changing the permission provider. */
-    void access(Player viewer, int page) {
-        var view = layout.view("access", () -> plugin.allowed(viewer, "access"), Map.of());
-        var actions =
-                plugin.roles().getKeys(false).stream()
-                        .flatMap(role -> plugin.roles().getStringList(role + ".actions").stream())
-                        .distinct()
-                        .sorted()
-                        .toList();
-        int size = Math.max(1, layout.size("access") - 9);
-        int from = (page - 1) * size;
-        for (int i = from; i < Math.min(actions.size(), from + size); i++) {
-            String action = actions.get(i);
-            String roles =
-                    String.join(
-                            ", ",
-                            plugin.roles().getKeys(false).stream()
-                                    .filter(
-                                            role ->
-                                                    plugin.roles()
-                                                            .getStringList(role + ".actions")
-                                                            .contains(action))
-                                    .toList());
-            view.item(
-                    i - from,
-                    layout.item(
-                            "buttons.access-grant",
-                            null,
-                            Map.of(),
-                            "action",
-                            action,
-                            "ranks",
-                            roles));
-        }
-        menus.navigation(
-                viewer,
-                view,
-                "access",
-                "access",
-                page,
-                actions.size(),
-                size,
-                () -> menus.main(viewer),
-                next -> access(viewer, next));
         view.open(viewer);
     }
 }

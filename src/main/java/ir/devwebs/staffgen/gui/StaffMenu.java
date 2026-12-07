@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 
 /** Only inventories with this holder are managed by StaffGen. Titles are freely customizable. */
 public final class StaffMenu implements InventoryHolder {
-    private record Button(String permission, Consumer<Boolean> click) {}
+    private record Button(String permission, boolean specialClicks, Consumer<ClickType> click) {}
 
     private final Inventory inventory;
     private final Map<Integer, Button> buttons = new HashMap<>();
@@ -53,7 +53,16 @@ public final class StaffMenu implements InventoryHolder {
         public void button(int slot, ItemStack item, String action, Consumer<Boolean> handler) {
             if (slot < 0 || slot >= menu.inventory.getSize()) return;
             item(slot, item);
-            menu.buttons.put(slot, new Button(action, handler));
+            menu.buttons.put(
+                    slot, new Button(action, false, click -> handler.accept(click.isRightClick())));
+        }
+
+        /** Bind a button that interprets shift-click and drop keys as well as normal clicks. */
+        public void clickButton(
+                int slot, ItemStack item, String action, Consumer<ClickType> handler) {
+            if (slot < 0 || slot >= menu.inventory.getSize()) return;
+            item(slot, item);
+            menu.buttons.put(slot, new Button(action, true, handler));
         }
 
         /** Create the main staff menu from the configured buttons. */
@@ -71,6 +80,13 @@ public final class StaffMenu implements InventoryHolder {
     /** Identify the plugin's own freeze notice without trusting a client-visible title. */
     public static boolean isFrozenNotice(Inventory candidate) {
         return candidate.getHolder() instanceof StaffMenu menu && menu.frozenNotice;
+    }
+
+    /** Close every menu before Bukkit unregisters its inventory guards. */
+    public static void closeAll() {
+        for (Player viewer : Bukkit.getOnlinePlayers())
+            if (viewer.getOpenInventory().getTopInventory().getHolder() instanceof StaffMenu)
+                viewer.closeInventory();
     }
 
     /** Create an inventory whose holder identifies it as StaffGen-owned. */
@@ -130,7 +146,7 @@ public final class StaffMenu implements InventoryHolder {
             button.setItemMeta(meta);
         }
         inventory.setItem(slot, button);
-        buttons.put(slot, new Button(permission, right -> click.run()));
+        buttons.put(slot, new Button(permission, false, ignored -> click.run()));
     }
 
     public static final class Events implements Listener {
@@ -151,9 +167,11 @@ public final class StaffMenu implements InventoryHolder {
                                 });
                 return;
             }
-            if (button == null || !event.isLeftClick() && !event.isRightClick()) return;
+            if (button == null
+                    || !button.specialClicks() && !event.isLeftClick() && !event.isRightClick())
+                return;
             StaffGen plugin = StaffGen.getPlugin(StaffGen.class);
-            boolean rightClick = event.isRightClick();
+            ClickType clicked = event.getClick();
             // Opening or closing an inventory inside InventoryClickEvent can corrupt the client's
             // view.
             Bukkit.getScheduler()
@@ -167,7 +185,7 @@ public final class StaffMenu implements InventoryHolder {
                                         || !plugin.allowed(viewer, button.permission())) return;
                                 viewer.closeInventory();
                                 try {
-                                    button.click().accept(rightClick);
+                                    button.click().accept(clicked);
                                 } catch (IllegalArgumentException rejected) {
                                     plugin.tell(viewer, plugin.tr(rejected.getMessage()));
                                 }

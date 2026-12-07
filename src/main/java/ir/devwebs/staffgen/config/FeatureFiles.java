@@ -28,8 +28,15 @@ public final class FeatureFiles {
                                     "request-cooldown-seconds",
                                     "reports-per-day")),
                     Map.entry("features/moderation/warden.yml", Set.of("warden-policy")),
+                    Map.entry(
+                            "features/moderation/messages.yml", Set.of("warden-sanction-messages")),
                     Map.entry("features/moderation/prompts.yml", Set.of("warden-prompts")),
                     Map.entry("features/report/config.yml", Set.of("report-wizard")),
+                    Map.entry("features/team/access.yml", Set.of("warden-access")),
+                    Map.entry("features/team/shards.yml", Set.of("staff-shards")),
+                    Map.entry("features/team/reset.yml", Set.of("staff-reset")),
+                    Map.entry("features/team/activity.yml", Set.of("staff-metrics")),
+                    Map.entry("features/tools/alts.yml", Set.of("staff-alts")),
                     Map.entry(
                             "features/tools/config.yml",
                             Set.of(
