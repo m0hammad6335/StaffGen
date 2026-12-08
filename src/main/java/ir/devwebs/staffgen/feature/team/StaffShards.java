@@ -88,7 +88,7 @@ public final class StaffShards {
                                 origin.actor(),
                                 "shards-adjust",
                                 Integer.toString(debit ? -points : points),
-                                origin.created(),
+                                plugin.cases().nextTimestamp(),
                                 0,
                                 null))
                 .whenComplete(
@@ -121,7 +121,8 @@ public final class StaffShards {
                 null,
                 () -> {
                     if (deliver(command)) {
-                        plugin.wardenMenus().shards(buyer);
+                        if (buyer.isOnline() && plugin.allowed(buyer, "shards"))
+                            plugin.wardenMenus().shards(buyer);
                         return;
                     }
                     plugin.save(

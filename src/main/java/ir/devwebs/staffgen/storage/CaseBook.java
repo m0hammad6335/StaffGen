@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 
 /** Durable case history and the small in-memory indexes used by login, chat and movement events. */
@@ -69,6 +70,7 @@ public final class CaseBook implements AutoCloseable {
     private final Map<String, Queue<Entry>> actors = new ConcurrentHashMap<>();
     private final NavigableSet<Entry> timeline = new ConcurrentSkipListSet<>(ORDER);
     private final CaseStore store;
+    private final AtomicLong lastTimestamp = new AtomicLong();
     private final ExecutorService writer =
             new ThreadPoolExecutor(
                     1,
@@ -117,6 +119,7 @@ public final class CaseBook implements AutoCloseable {
             if (!previous.equals(entry)) throw new IllegalStateException("Conflicting case UUID.");
             return;
         }
+        lastTimestamp.accumulateAndGet(entry.created(), Math::max);
         timeline.add(entry);
         subjects.computeIfAbsent(entry.player(), id -> new ConcurrentLinkedQueue<>()).add(entry);
         actors.computeIfAbsent(entry.actor(), id -> new ConcurrentLinkedQueue<>()).add(entry);
@@ -138,6 +141,12 @@ public final class CaseBook implements AutoCloseable {
             ignoreStates
                     .computeIfAbsent(entry.actor(), id -> new ConcurrentHashMap<>())
                     .merge(entry.player(), entry, CaseBook::newer);
+    }
+
+    /** Give live writes a stable order even when several commands arrive in one millisecond. */
+    public long nextTimestamp() {
+        long now = System.currentTimeMillis();
+        return lastTimestamp.updateAndGet(previous -> Math.max(now, Math.incrementExact(previous)));
     }
 
     /** Read a single durable access override without scanning the case history. */

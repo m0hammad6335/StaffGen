@@ -826,9 +826,7 @@ public final class WardenMenus {
                         click -> {
                             if (!click.isShiftClick())
                                 throw new IllegalArgumentException("history-shift-revoke");
-                            if (kind.equals("warn"))
-                                plugin.execute(viewer, action, entry.id().toString(), "menu");
-                            else run(viewer, owner, action, "menu");
+                            plugin.revokeFromHistory(viewer, entry.id(), action);
                         });
             } else if (id.equals("active") && plugin.allowed(viewer, "check"))
                 view.button(slot++, icon, "check", () -> check(viewer, owner));

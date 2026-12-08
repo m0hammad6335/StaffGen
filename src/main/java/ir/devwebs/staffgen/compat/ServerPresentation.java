@@ -2,6 +2,7 @@ package ir.devwebs.staffgen.compat;
 
 import net.md_5.bungee.api.ChatColor;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -12,8 +13,29 @@ import org.bukkit.plugin.Plugin;
  * changing moderation rules.
  */
 public final class ServerPresentation {
+    private static final java.lang.reflect.Method STOPPING = findStopping();
+
     /** Prevent instantiation of the Bukkit presentation helpers. */
     private ServerPresentation() {}
+
+    /** Paper exposes shutdown directly; Spigot still has the kick-event guard. */
+    public static boolean isStopping() {
+        if (STOPPING == null) return false;
+        try {
+            return Boolean.TRUE.equals(STOPPING.invoke(null));
+        } catch (ReflectiveOperationException unavailable) {
+            return false;
+        }
+    }
+
+    /** Resolve the Paper API without making it a load-time requirement on Spigot. */
+    private static java.lang.reflect.Method findStopping() {
+        try {
+            return Bukkit.class.getMethod("isStopping");
+        } catch (NoSuchMethodException unavailable) {
+            return null;
+        }
+    }
 
     /** Convert one validated hexadecimal color to server text formatting. */
     public static String color(String hex) {

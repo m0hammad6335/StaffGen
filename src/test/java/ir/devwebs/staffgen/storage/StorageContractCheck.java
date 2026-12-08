@@ -65,7 +65,47 @@ public final class StorageContractCheck {
         }
         checkReportReviews(root, settings, player);
         checkStaffState(root, settings);
+        checkStateOrder(root, settings);
         System.out.println(settings.getString("storage", "yaml") + " storage checks passed.");
+    }
+
+    /** Adjacent changes use their write order even when their UUIDs sort in the opposite order. */
+    private static void checkStateOrder(Path root, YamlConfiguration settings) throws Exception {
+        UUID player = UUID.randomUUID();
+        long last;
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            long first = cases.nextTimestamp();
+            last = cases.nextTimestamp();
+            require(last > first, "Consecutive live state changes received the same time");
+            cases.append(
+                            new CaseBook.Entry(
+                                    UUID.fromString("7fffffff-0000-0000-0000-000000000001"),
+                                    player,
+                                    "console",
+                                    "vanish-state",
+                                    "on",
+                                    first,
+                                    0,
+                                    null))
+                    .join();
+            cases.append(
+                            new CaseBook.Entry(
+                                    UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                                    player,
+                                    "console",
+                                    "vanish-state",
+                                    "off",
+                                    last,
+                                    0,
+                                    null))
+                    .join();
+        }
+        try (CaseBook cases = CaseBook.open(root, settings)) {
+            require(
+                    cases.latest(player, "vanish-state").orElseThrow().reason().equals("off"),
+                    "The last state change was lost on restart");
+            require(cases.nextTimestamp() > last, "The clock did not resume after restart");
+        }
     }
 
     /** Verify resets and staff state survive provider restarts without permitting an overspend. */

@@ -671,6 +671,11 @@ public final class StaffGen extends JavaPlugin implements Listener {
         return moderation.mayReview(sender, entry);
     }
 
+    /** Forward a history click with the case ID that was present in the menu. */
+    public void revokeFromHistory(Player viewer, UUID id, String action) {
+        moderation.revokeFromHistory(viewer, id, action);
+    }
+
     /** Reuse one presentation service for live sanctions and connection screens. */
     public SanctionDisplay sanctionDisplay() {
         return sanctionDisplay;
@@ -905,7 +910,7 @@ public final class StaffGen extends JavaPlugin implements Listener {
                         s instanceof Player p ? p.getUniqueId().toString() : s.getName(),
                         kind,
                         reason,
-                        System.currentTimeMillis(),
+                        book.nextTimestamp(),
                         expires,
                         parent);
         book.append(e)

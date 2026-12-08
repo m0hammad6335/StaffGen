@@ -422,6 +422,13 @@ public final class Moderation {
         return canReadRequest(sender, entry.kind(), entry.reason());
     }
 
+    /** Revoke the exact case represented by a history icon, never a later replacement. */
+    public void revokeFromHistory(Player viewer, UUID id, String action) {
+        if (!Set.of("unban", "unmute", "unwarn").contains(action)
+                || !plugin.allowed(viewer, action)) throw new IllegalArgumentException("denied");
+        close(new CommandInput(viewer, action, new String[] {action}), book.find(id), "menu");
+    }
+
     /** Recheck category access for notifications, staff lists and resolution. */
     private boolean canReadRequest(CommandSender sender, String kind, String reason) {
         if (kind.equals("appeal")) return plugin.allowed(sender, "appeals");
@@ -588,6 +595,11 @@ public final class Moderation {
             if (!others.isBlank() && !plugin.hasSourceRank(in.sender(), others))
                 throw new IllegalArgumentException("denied");
         }
+        if (in.sender() instanceof Player viewer) {
+            Player online = Bukkit.getPlayer(original.player());
+            if (online != null && !viewer.canSee(online))
+                throw new IllegalArgumentException("unknown-player");
+        }
         if (!REQUESTS.contains(original.kind()))
             plugin.protect(in.sender(), Bukkit.getOfflinePlayer(original.player()));
         plugin.save(
@@ -683,7 +695,22 @@ public final class Moderation {
     /** Resolve imported appeals without allowing a new appeal to revoke an unrelated later case. */
     private CaseBook.Entry appealedCase(CaseBook.Entry request) {
         String text = request.reason();
-        if (!text.startsWith("[case:")) return currentAppealable(request.player()).orElse(null);
+        if (!text.startsWith("[case:")) {
+            // Older appeals have no link. Only consider sanctions that were active on submission.
+            return book.forTarget(request.player()).stream()
+                    .filter(
+                            entry ->
+                                    entry.created() <= request.created()
+                                            && (entry.expires() == 0
+                                                    || entry.expires() > request.created())
+                                            && Set.of("mute", "warn").contains(entry.kind())
+                                            && book.open(entry))
+                    .max(
+                            Comparator.<CaseBook.Entry, Boolean>comparing(
+                                            entry -> entry.kind().equals("mute"))
+                                    .thenComparingLong(CaseBook.Entry::created))
+                    .orElse(null);
+        }
         int end = text.indexOf(']');
         if (end < 0) return null;
         try {

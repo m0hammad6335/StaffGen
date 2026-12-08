@@ -135,6 +135,21 @@ public final class PaperOfflineInventories implements Listener {
     public void click(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof Editor editor)
                 || !(event.getWhoClicked() instanceof Player viewer)) return;
+        try {
+            if (!editor.viewer.equals(viewer.getUniqueId()))
+                throw new IllegalArgumentException("denied");
+            assertAccess(viewer, editor.target, editor.ender, false);
+        } catch (IllegalArgumentException denied) {
+            event.setCancelled(true);
+            Bukkit.getScheduler()
+                    .runTask(
+                            plugin,
+                            () -> {
+                                if (viewer.getOpenInventory().getTopInventory().getHolder()
+                                        == editor) viewer.closeInventory();
+                            });
+            return;
+        }
         int slot = event.getRawSlot();
         if (slot >= editor.inventory.getSize()
                 && canEdit(viewer)
@@ -147,7 +162,11 @@ public final class PaperOfflineInventories implements Listener {
                 || !canEdit(viewer)) return;
         boolean right = event.isRightClick();
         boolean shift = event.isShiftClick();
-        Bukkit.getScheduler().runTask(plugin, () -> transfer(viewer, editor, slot, right, shift));
+        ItemStack before = copyStack(event.getCurrentItem());
+        ItemStack cursor = copyStack(event.getCursor());
+        Bukkit.getScheduler()
+                .runTask(
+                        plugin, () -> transfer(viewer, editor, slot, right, shift, before, cursor));
     }
 
     /**
@@ -161,7 +180,14 @@ public final class PaperOfflineInventories implements Listener {
     }
 
     /** Write the input stack before updating the authorized viewer's cursor or inventory. */
-    private void transfer(Player viewer, Editor editor, int slot, boolean right, boolean shift) {
+    private void transfer(
+            Player viewer,
+            Editor editor,
+            int slot,
+            boolean right,
+            boolean shift,
+            ItemStack expectedSlot,
+            ItemStack expectedCursor) {
         if (!viewer.isOnline()
                 || !editor.viewer.equals(viewer.getUniqueId())
                 || viewer.getOpenInventory().getTopInventory().getHolder() != editor) return;
@@ -172,6 +198,8 @@ public final class PaperOfflineInventories implements Listener {
                     throw new IllegalArgumentException("offline-edit-stale");
                 ItemStack cursor = normalized(viewer.getItemOnCursor());
                 ItemStack before = normalized(editor.inventory.getItem(slot));
+                if (!Objects.equals(expectedSlot, before)
+                        || !Objects.equals(expectedCursor, cursor)) return;
                 if (shift) {
                     if (before == null || cursor != null) return;
                     Inventory preview = Bukkit.createInventory(null, 36);
@@ -233,6 +261,12 @@ public final class PaperOfflineInventories implements Listener {
     /** Avoid treating AIR and empty stacks as editable items. */
     private static ItemStack normalized(ItemStack stack) {
         return stack == null || stack.getAmount() <= 0 || stack.getType().isAir() ? null : stack;
+    }
+
+    /** Capture the actual stack clicked before Bukkit processes a subsequent inventory action. */
+    private static ItemStack copyStack(ItemStack stack) {
+        ItemStack normalized = normalized(stack);
+        return normalized == null ? null : normalized.clone();
     }
 
     /** Restrict offline edits to explicitly authorized operators. */

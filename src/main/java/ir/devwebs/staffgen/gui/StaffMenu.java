@@ -151,7 +151,7 @@ public final class StaffMenu implements InventoryHolder {
 
     public static final class Events implements Listener {
         /** Cancel inventory transfers before dispatching an authorized button. */
-        @EventHandler
+        @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void click(InventoryClickEvent event) {
             if (!(event.getView().getTopInventory().getHolder() instanceof StaffMenu menu)) return;
             event.setCancelled(true);

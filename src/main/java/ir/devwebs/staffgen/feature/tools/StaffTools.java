@@ -39,6 +39,7 @@ public final class StaffTools implements Listener, AutoCloseable {
     private final CaseBook book;
     private final LiveInventories inventories;
     private final Set<UUID> hidden = new HashSet<>();
+    private final Set<UUID> kicked = new HashSet<>();
     private final Map<UUID, VisibilityState> savedVisibility = new HashMap<>();
 
     private record VisibilityState(
@@ -387,7 +388,10 @@ public final class StaffTools implements Listener, AutoCloseable {
     public void quit(PlayerQuitEvent event) {
         Player leaving = event.getPlayer();
         UUID playerId = leaving.getUniqueId();
-        if (frozen(leaving)
+        boolean removedByServer = kicked.remove(playerId);
+        if (!removedByServer
+                && !ServerPresentation.isStopping()
+                && frozen(leaving)
                 && !leaving.hasPermission("staffgen.protected")
                 && book.active(playerId, "ban").isEmpty()) {
             freezeQuit(leaving);
@@ -396,6 +400,14 @@ public final class StaffTools implements Listener, AutoCloseable {
             event.setQuitMessage(null);
             setVanished(leaving, false);
         }
+    }
+
+    /** A staff kick or orderly server stop must not count as a frozen player leaving. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void kick(PlayerKickEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        kicked.add(id);
+        if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> kicked.remove(id));
     }
 
     /** Apply the configured frozen-quit preset, notice or server integration. */
