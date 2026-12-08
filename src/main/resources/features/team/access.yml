@@ -43,6 +43,8 @@ warden-access:
     promote: promote
     demote: demote
     stafflist: stafflist
+    staffonline: staffonline
+    seen: seen
     stats: stats
     stats-others: stats-others
     top: top

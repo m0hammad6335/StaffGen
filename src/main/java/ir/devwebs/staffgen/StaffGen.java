@@ -82,6 +82,8 @@ public final class StaffGen extends JavaPlugin implements Listener {
         "demote <player>",
         "profile [player]",
         "stafflist [page]",
+        "staffonline [page]",
+        "seen <player>",
         "rankpicker <player>",
         "logmenu",
         "access [page]",
@@ -282,8 +284,8 @@ public final class StaffGen extends JavaPlugin implements Listener {
                 wardenMenus.profile(p, args.length > 1 ? target(p, input.word(1)) : p);
             } else if (sender instanceof Player p
                     && config().getBoolean("warden-layout", true)
-                    && action.equals("stafflist")) {
-                wardenMenus.staffList(p, input.page(1));
+                    && Set.of("stafflist", "staffonline").contains(action)) {
+                wardenMenus.staffList(p, input.page(1), action);
             } else if (sender instanceof Player p
                     && action.equals("logs")
                     && (args.length == 1 || !args[1].matches("\\d{4}-\\d{2}-\\d{2}"))) {
@@ -528,6 +530,15 @@ public final class StaffGen extends JavaPlugin implements Listener {
     /** Render a localized message with plain-text placeholder values. */
     public String tr(String key, String... pairs) {
         return format(settings.messages().getOrDefault(key, key), pairs);
+    }
+
+    /** Render configured labels alongside player data that must remain plain text. */
+    public String trStyled(String key, Map<String, String> labels, String... pairs) {
+        String template = settings.messages().getOrDefault(key, key);
+        for (var label : labels.entrySet()) {
+            template = template.replace("{" + label.getKey() + "}", label.getValue());
+        }
+        return format(template, pairs);
     }
 
     /** Render configurable text while treating substituted values as plain text. */

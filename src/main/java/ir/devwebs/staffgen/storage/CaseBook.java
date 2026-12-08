@@ -155,11 +155,12 @@ public final class CaseBook implements AutoCloseable {
         return entry != null && entry.reason().endsWith("|true");
     }
 
-    /** Count the currently assigned overrides shown in the staff access editor. */
-    public long accessOverrideCount(String node) {
+    /** List players who still have a grant for this source access node. */
+    public List<UUID> accessOverridePlayers(String node) {
         return accessOverrides.keySet().stream()
                 .filter(key -> key.kind().equals(node) && hasAccessOverride(key.player(), node))
-                .count();
+                .map(Key::player)
+                .toList();
     }
 
     /** Read private message ignores from the durable player preference entries. */

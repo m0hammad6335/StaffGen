@@ -43,6 +43,8 @@ Use /sg help in game to list the actions available to your account. The long for
 - `/sg demote <player>` — `staffgen.demote`
 - `/sg profile [player]` — `staffgen.profile`
 - `/sg stafflist [page]` — `staffgen.stafflist`
+- `/sg staffonline [page]` — `staffgen.staffonline`
+- `/sg seen <player>` — `staffgen.seen`
 - `/sg stats [player]` — `staffgen.stats`
 - `/sg top` — `staffgen.top`
 - `/sg announce <message>` — `staffgen.announce`

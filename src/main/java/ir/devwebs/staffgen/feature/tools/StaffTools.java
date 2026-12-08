@@ -34,7 +34,9 @@ public final class StaffTools implements Listener, AutoCloseable {
                     "inspect",
                     "invsee",
                     "endersee",
-                    "stafflist");
+                    "stafflist",
+                    "staffonline",
+                    "seen");
     private final StaffGen plugin;
     private final CaseBook book;
     private final LiveInventories inventories;
@@ -57,8 +59,49 @@ public final class StaffTools implements Listener, AutoCloseable {
         return inventories;
     }
 
+    /** Report the last visible presence of a known player without revealing vanished targets. */
+    private void seen(CommandInput in) {
+        OfflinePlayer target = plugin.target(in.sender(), in.word(1));
+        boolean online = target.isOnline();
+        plugin.tell(
+                in.sender(),
+                plugin.tr(
+                        online ? "seen-online" : "seen-offline",
+                        "player",
+                        Objects.toString(target.getName(), in.word(1)),
+                        "last",
+                        online ? "" : PlayerPresence.date(plugin, target.getLastPlayed()),
+                        "location",
+                        PlayerPresence.location(target)));
+    }
+
+    /** List visible staff with their configured rank label and current position. */
+    private void onlineStaff(CommandSender sender) {
+        plugin.tell(sender, plugin.tr("staffonline-heading"));
+        for (Player staff : Bukkit.getOnlinePlayers()) {
+            if (!plugin.isStaff(staff) || sender instanceof Player viewer && !viewer.canSee(staff))
+                continue;
+            sender.sendMessage(
+                    plugin.trStyled(
+                            "staffonline-entry",
+                            Map.of("rank", plugin.rankLabel(staff)),
+                            "player",
+                            staff.getName(),
+                            "location",
+                            PlayerPresence.location(staff)));
+        }
+    }
+
     /** Dispatch inventory inspection, staff duty, vanish and movement commands. */
     public void execute(CommandInput in) {
+        if (in.action().equals("seen")) {
+            seen(in);
+            return;
+        }
+        if (in.action().equals("staffonline")) {
+            onlineStaff(in.sender());
+            return;
+        }
         if (in.action().equals("stafflist")) {
             var names =
                     Bukkit.getOnlinePlayers().stream()

@@ -11,7 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -181,13 +182,13 @@ final class PlayerScreens {
     }
 
     /** Show staff heads with teleport on left click and profile on right click. */
-    void staffList(Player viewer, int page) {
+    void staffList(Player viewer, int page, String action) {
         var members = staffMembers(viewer);
         long online = members.stream().filter(OfflinePlayer::isOnline).count();
         var view =
                 layout.view(
                         "stafflist",
-                        () -> plugin.allowed(viewer, "stafflist"),
+                        () -> plugin.allowed(viewer, action),
                         Map.of(),
                         "online",
                         Long.toString(online),
@@ -206,7 +207,7 @@ final class PlayerScreens {
             view.button(
                     i - start,
                     icon,
-                    "stafflist",
+                    action,
                     right -> menus.run(viewer, member, right ? "profile" : "tp"));
         }
         if (members.isEmpty()) view.item(22, layout.item("buttons.empty", null, Map.of()));
@@ -214,12 +215,12 @@ final class PlayerScreens {
                 viewer,
                 view,
                 "stafflist",
-                "stafflist",
+                action,
                 page,
                 members.size(),
                 perPage,
                 () -> menus.main(viewer),
-                next -> staffList(viewer, next));
+                next -> staffList(viewer, next, action));
         view.open(viewer);
     }
 
@@ -228,7 +229,8 @@ final class PlayerScreens {
         var fields = new ArrayList<>(Arrays.asList(menus.targetFields(target, viewer)));
         var totals = new HashMap<String, Long>();
         var today = new HashMap<String, Long>();
-        long midnight = Instant.now().truncatedTo(ChronoUnit.DAYS).toEpochMilli();
+        ZoneId zone = ZoneId.systemDefault();
+        long midnight = LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli();
         var records = plugin.cases().byActor(target.getUniqueId());
         for (CaseBook.Entry record : records) {
             totals.merge(record.kind(), 1L, Long::sum);
@@ -261,8 +263,18 @@ final class PlayerScreens {
                         "playtime",
                         playtime(target),
                         "playtoday",
-                        "-"));
+                        staffTime(today.getOrDefault("staff-time", 0L))));
         return fields.toArray(String[]::new);
+    }
+
+    /** Render today's active staff minutes in the source staff list format. */
+    private String staffTime(long minutes) {
+        if (minutes == 0) return "0s";
+        var units = new ArrayList<String>(3);
+        if (minutes >= 1440) units.add(minutes / 1440 + "d");
+        if (minutes / 60 % 24 > 0) units.add(minutes / 60 % 24 + "h");
+        if (minutes % 60 > 0) units.add(minutes % 60 + "m");
+        return String.join(" ", units);
     }
 
     /** Convert the vanilla play-time statistic from ticks to elapsed hours and minutes. */

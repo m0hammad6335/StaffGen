@@ -3,9 +3,10 @@ aliases:
   wsm: staffmode
   invlog: invhistory
   reports: requests
-  seen: profile
   managment: management
-  staffonline: stafflist
+  wso: staffonline
+  stafflog: logs
+  wslog: logs
   alt: alts
   warnstaff: staffwarn
   unwarnstaff: unstaffwarn

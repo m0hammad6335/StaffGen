@@ -18,6 +18,8 @@ Set `storage` in `plugins/StaffGen/config.yml`, then restart. Use one running se
 | mongodb | Bundled MongoDB sync driver | `mongodb://localhost:27017`, database `staffgen` |
 | redis | Bundled Jedis client | Standalone Redis at `localhost:6379`, database 0 |
 
+The storage contract was exercised against YAML, SQLite, H2, PostgreSQL, MySQL, MariaDB, CockroachDB, TiDB, MongoDB and Redis in separate local fixtures. It covers case identity, duplicate handling, Unicode reasons, reversals, and state persisted across reopen. SQL Server remains listed as a JDBC provider pending a live integration test.
+
 ### YAML
 
 The plugin writes each case to a temporary file on the same filesystem, forces its contents to disk, then atomically renames it to the case UUID. Use a filesystem supporting atomic moves. The directory, including revocations and rank assignments, forms one backup unit.

@@ -1,5 +1,7 @@
 # Original Staff Mode item slots, names, lore and options.
 warden-tools:
+  presence:
+    date-format: 'yyyy-MM-dd HH:mm'
   inventory:
     edit-requires-op: true
     native-offline: true

@@ -2,10 +2,12 @@ package ir.devwebs.staffgen.gui;
 
 import ir.devwebs.staffgen.StaffGen;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Comparator;
 import java.util.List;
@@ -38,7 +40,17 @@ final class AdminScreens {
             String node = nodes.get(i);
             String rank = access.getString(node, "owner");
             if (rank.isBlank()) rank = "owner";
-            String description = layout.word("node-desc." + node, node);
+            String description = layout.word("node-desc." + node, "");
+            var players =
+                    plugin.cases().accessOverridePlayers(node).stream()
+                            .filter(
+                                    id -> {
+                                        Player online = Bukkit.getPlayer(id);
+                                        return online == null || viewer.canSee(online);
+                                    })
+                            .map(id -> plugin.cachedActorName(id.toString()))
+                            .sorted(String.CASE_INSENSITIVE_ORDER)
+                            .toList();
             String style = rank.equals("owner") ? "access-node-owner" : "access-node";
             view.clickButton(
                     i - from,
@@ -51,7 +63,7 @@ final class AdminScreens {
                             "desc",
                             description,
                             "players",
-                            Long.toString(plugin.cases().accessOverrideCount(node))),
+                            players.isEmpty() ? "-" : String.join(", ", players)),
                     "access",
                     click -> editNode(viewer, page, node, click));
         }
@@ -193,32 +205,11 @@ final class AdminScreens {
             String key = keys.get(i);
             String property = path.isEmpty() ? key : path + "." + key;
             Object value = section.get(key);
-            boolean folder = value instanceof ConfigurationSection;
-            var icon =
-                    layout.item(
-                            "buttons.settings-file",
-                            folder ? Material.CHEST : Material.PAPER,
-                            Map.of(),
-                            "name",
-                            key,
-                            "path",
-                            folder ? property : String.valueOf(value));
             view.button(
                     i - begin,
-                    icon,
+                    settingIcon(key, value),
                     "settings",
-                    () -> {
-                        if (folder) settings(viewer, property, 1);
-                        else
-                            prompts.ask(
-                                    viewer,
-                                    "settings",
-                                    "config-value",
-                                    answer -> {
-                                        plugin.configEditor().edit(viewer, property, answer);
-                                        settings(viewer, path, page);
-                                    });
-                    });
+                    () -> editSetting(viewer, path, page, property));
         }
         int parentIndex = path.lastIndexOf('.');
         Runnable back =
@@ -240,5 +231,58 @@ final class AdminScreens {
                 back,
                 next -> settings(viewer, path, next));
         view.open(viewer);
+    }
+
+    /** Distinguish sections, Boolean toggles and text values in the settings inventory. */
+    private ItemStack settingIcon(String name, Object value) {
+        if (value instanceof ConfigurationSection folder)
+            return layout.item(
+                    "buttons.settings-folder",
+                    Material.CHEST,
+                    Map.of(),
+                    "name",
+                    name,
+                    "count",
+                    Integer.toString(folder.getKeys(false).size()));
+        if (value instanceof Boolean enabled)
+            return layout.item(
+                    "buttons.settings-toggle",
+                    enabled ? Material.LIME_DYE : Material.GRAY_DYE,
+                    Map.of(
+                            "state", layout.word(enabled ? "settings-on" : "settings-off", ""),
+                            "next",
+                                    layout.word(
+                                            enabled ? "settings-turn-off" : "settings-turn-on",
+                                            "")),
+                    "name",
+                    name);
+        return layout.item(
+                "buttons.settings-file",
+                Material.PAPER,
+                Map.of(),
+                "name",
+                name,
+                "path",
+                String.valueOf(value));
+    }
+
+    /** Re-read the value before picking the editor and use the normal guarded YAML write. */
+    private void editSetting(Player viewer, String path, int page, String property) {
+        Object current = plugin.configEditor().read(property);
+        if (current instanceof ConfigurationSection) {
+            settings(viewer, property, 1);
+        } else if (current instanceof Boolean enabled) {
+            plugin.configEditor().edit(viewer, property, Boolean.toString(!enabled));
+            settings(viewer, path, page);
+        } else {
+            prompts.ask(
+                    viewer,
+                    "settings",
+                    "config-value",
+                    answer -> {
+                        plugin.configEditor().edit(viewer, property, answer);
+                        settings(viewer, path, page);
+                    });
+        }
     }
 }

@@ -154,6 +154,10 @@ permissions:
     default: false
   staffgen.stafflist:
     default: false
+  staffgen.staffonline:
+    default: false
+  staffgen.seen:
+    default: false
   staffgen.stats:
     default: false
   staffgen.top:

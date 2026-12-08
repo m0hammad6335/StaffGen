@@ -5,7 +5,7 @@ warden-gui:
     settings:
       title: '<#E8B04A>staff.yml <#4B5D5F>» <#FFFFFF>{path}'
       rows: 6
-      fill: all
+      fill: bottom
       slots: {reload: 31}
       files:
         general: {slot: 10, material: BOOK, name: General, path: config.yml}
@@ -606,6 +606,16 @@ warden-gui:
       rows: 6
       fill: bottom
   buttons:
+    settings-folder:
+      name: '<#FFFFFF>{name}'
+      lore:
+      - '<#9AA9AB>{count} entries'
+      - '<#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» <#5CE1E6>open'
+    settings-toggle:
+      name: '<#FFFFFF>{name} <#4B5D5F>• {state}'
+      lore:
+      - '<#9AA9AB>{name}'
+      - '<#0FB5AE>▸ <#9AA9AB>Click <#4B5D5F>» {next}'
     settings-file:
       material: BOOK
       name: '<#5CE1E6>{name}'
@@ -1568,6 +1578,10 @@ warden-gui:
 
   # what a command shows when it is used without arguments
   words:
+    settings-on: '<#3DDC84>ON'
+    settings-off: '<#E84A5F>OFF'
+    settings-turn-on: '<#5CE1E6>on'
+    settings-turn-off: '<#5CE1E6>off'
     report-filter-pending: '<#F5C542>Pending'
     report-filter-all: '<#FFFFFF>All'
     report-filter-open: '<#F5C542>Not checked'

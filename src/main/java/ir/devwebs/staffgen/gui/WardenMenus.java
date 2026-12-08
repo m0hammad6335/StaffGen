@@ -3,6 +3,7 @@ package ir.devwebs.staffgen.gui;
 import ir.devwebs.staffgen.StaffGen;
 import ir.devwebs.staffgen.compat.ServerPresentation;
 import ir.devwebs.staffgen.feature.moderation.PresetPolicy;
+import ir.devwebs.staffgen.feature.tools.PlayerPresence;
 import ir.devwebs.staffgen.storage.CaseBook;
 
 import org.bukkit.Bukkit;
@@ -157,8 +158,8 @@ public final class WardenMenus {
     }
 
     /** Browse visible online staff and saved offline staff assignments. */
-    public void staffList(Player viewer, int page) {
-        players.staffList(viewer, page);
+    public void staffList(Player viewer, int page, String action) {
+        players.staffList(viewer, page, action);
     }
 
     /** Open the public report categories. */
@@ -516,9 +517,9 @@ public final class WardenMenus {
                                     "kind",
                                     kind(kind),
                                     "rank",
-                                    plugin.roleLabel(rank)),
-                            "real",
-                            duration(kind, policy.duration(kind, preset, repeats)),
+                                    plugin.roleLabel(rank),
+                                    "real",
+                                    duration(kind, policy.duration(kind, preset, repeats))),
                             "num",
                             Long.toString(repeats + 1),
                             "before",
@@ -1129,6 +1130,10 @@ public final class WardenMenus {
                 target.isOnline()
                         ? layout.word("online", "Online")
                         : layout.word("offline", "Offline"),
+                "last",
+                online != null
+                        ? layout.word("now", "Now")
+                        : PlayerPresence.date(plugin, target.getLastPlayed()),
                 "banned",
                 state(target, "ban"),
                 "muted",
@@ -1138,16 +1143,6 @@ public final class WardenMenus {
     /** Populate user-bound fields used by the WardenMc player head and management icons. */
     String[] targetFields(OfflinePlayer target, Player viewer) {
         Player online = target.getPlayer();
-        String location =
-                online == null
-                        ? "-"
-                        : online.getWorld().getName()
-                                + " "
-                                + online.getLocation().getBlockX()
-                                + " "
-                                + online.getLocation().getBlockY()
-                                + " "
-                                + online.getLocation().getBlockZ();
         return new String[] {
             "player",
             Objects.toString(target.getName(), target.getUniqueId().toString()),
@@ -1158,11 +1153,11 @@ public final class WardenMenus {
             "level",
             online == null ? "-" : Integer.toString(online.getLevel()),
             "first",
-            date(target.getFirstPlayed()),
+            PlayerPresence.date(plugin, target.getFirstPlayed()),
             "last",
-            date(target.getLastPlayed()),
+            PlayerPresence.date(plugin, target.getLastPlayed()),
             "location",
-            location,
+            PlayerPresence.location(target),
             "ip",
             online != null
                             && online.getAddress() != null
@@ -1188,11 +1183,6 @@ public final class WardenMenus {
                             .filter(e -> e.kind().equals("warn") && plugin.cases().open(e))
                             .count())
         };
-    }
-
-    /** Render a stored epoch timestamp or a placeholder for unknown data. */
-    private String date(long time) {
-        return time > 0 ? Instant.ofEpochMilli(time).toString() : "-";
     }
 
     /** Count a single case kind for the target's header. */

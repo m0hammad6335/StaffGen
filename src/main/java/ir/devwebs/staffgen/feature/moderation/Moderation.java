@@ -18,8 +18,7 @@ import java.util.function.Predicate;
 public final class Moderation {
     private static final Set<String> REQUESTS = Set.of("report", "helpop", "appeal");
     private static final Set<String> SANCTIONS = Set.of("ban", "mute", "warn", "kick", "freeze");
-    private static final Set<String> STAFF_RECORDS =
-            Set.of("staffwarn", "star", "rank", "duty", "offduty", "unstar", "unstaffwarn");
+    private static final Set<String> STAFF_RECORDS = Set.of("staffwarn", "star");
     private static final Map<String, String> REVERSALS =
             Map.of(
                     "ban",
@@ -134,8 +133,7 @@ public final class Moderation {
                             book.active(id, action.substring(2)).orElse(null),
                             reasonOrDefault(in, 2));
             case "unfreeze" -> close(in, book.active(id, "freeze").orElse(null), freezeReason(in));
-            case "record" ->
-                    list(in, e -> e.player().equals(id) && STAFF_RECORDS.contains(e.kind()), 2);
+            case "record" -> staffRecord(in, target);
             case "history" ->
                     list(
                             in,
@@ -750,6 +748,35 @@ public final class Moderation {
                                         request.id().toString()));
                 },
                 () -> reviewingAppeals.remove(request.id()));
+    }
+
+    /**
+     * Show active warnings and stars without mixing rank, duty, or reversal events into the list.
+     */
+    private void staffRecord(CommandInput in, OfflinePlayer target) {
+        int page = in.page(2);
+        plugin.tell(
+                in.sender(),
+                plugin.tr("staff-record-heading", "player", name(target.getUniqueId())));
+        for (CaseBook.Entry entry :
+                book.page(
+                        e ->
+                                e.player().equals(target.getUniqueId())
+                                        && STAFF_RECORDS.contains(e.kind())
+                                        && book.open(e),
+                        page,
+                        plugin.config().getInt("page-size", 10))) {
+            in.sender()
+                    .sendMessage(
+                            plugin.tr(
+                                    "staff-record-" + entry.kind(),
+                                    "id",
+                                    entry.id().toString(),
+                                    "reason",
+                                    entry.reason(),
+                                    "actor",
+                                    actor(entry.actor())));
+        }
     }
 
     /** List visible records for the requested page or filter. */
